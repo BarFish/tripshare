@@ -14,8 +14,6 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
 parts/
 sdist/
 var/
@@ -221,3 +219,49 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ===== TripShare =====
+
+# Server runtime data (encrypted images, logs)
+server/storage_data/
+
+# Secrets (.env is already ignored above)
+.env.*
+!.env.example
+
+# Private keys and certificate work files (public .crt files stay in Git)
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+certs/*.pem
+certs/*.csr
+certs/*.srl
+
+# Downloaded GeoNames data
+cities15000.txt
+cities15000.zip
+countryInfo.txt
+
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+
+# Android
+.gradle/
+local.properties
+key.properties
+*.apk
+*.aab
+
+# IDE and OS files (.vscode/ stays in Git)
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
