@@ -231,11 +231,11 @@ server/storage_data/
 
 # Private keys and certificate work files (public .crt files stay in Git)
 *.key
+*.pem
 *.p12
 *.pfx
 *.jks
 *.keystore
-certs/*.pem
 certs/*.csr
 certs/*.srl
 
