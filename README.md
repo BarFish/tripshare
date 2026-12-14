@@ -19,6 +19,35 @@ From the `tripshare` folder, in PowerShell:
 server\.venv\Scripts\Activate.ps1
 ```
 
+## First-time setup
+
+1. Install the server libraries (venv active):
+
+```powershell
+pip install -r server\requirements.txt
+```
+
+2. Create the CA and server certificate. OpenSSL asks for the CA passphrase:
+
+```powershell
+.\certs\make_certs.ps1
+```
+
+3. Create the database role and databases (PostgreSQL 19), in `psql` as `postgres`:
+
+```sql
+CREATE ROLE tripshare LOGIN PASSWORD 'choose-a-password';
+CREATE DATABASE tripshare OWNER tripshare;
+CREATE DATABASE tripshare_test OWNER tripshare;
+REVOKE CONNECT ON DATABASE postgres FROM PUBLIC;
+```
+
+4. Copy `server\.env.example` to `server\.env` and set `DB_PASSWORD`. Then check the connection from the `server` folder:
+
+```powershell
+python -m scripts.check_db
+```
+
 ## How to run
 
 Server (from the `tripshare` folder):

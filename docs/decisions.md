@@ -4,12 +4,20 @@ If this file and the Design v3 PDF conflict, this file wins.
 
 ## Environment
 - Windows. Test on an emulator and a real Android phone. The demo server is my laptop.
+- PostgreSQL 19. Database `tripshare`, owned by the role `tripshare`. Integration tests use a separate `tripshare_test` database.
 - One private repo. Alembic for database changes. Own local CA, trusted by the app.
+- Local CA: ECDSA P-256, CA valid for 3 years (key protected by a passphrase), server certificate valid for 1 year.
+  The server certificate names `localhost`, `127.0.0.1` and `10.0.2.2`. The phone's address is added later by reissuing only the server certificate.
+- The app connects to `10.0.2.2:8443` by default (the emulator). Another address is given with `--dart-define`.
 - English interface.
 
 ## Input rules
 - Password: 8-128 characters, at least one letter and one digit.
 - Username: 3-30 characters: English letters, digits, `_` and `.`
+  Case-sensitive and stored as typed: `Bar` and `bar` are different users.
+- Email: stored in lowercase, so `Bar@x.com` and `bar@x.com` are the same account.
+  Format check only (up to 255 characters, no spaces, one `@`, a dot in the domain), with no library.
+  The verification code (below) proves the address is real.
 - City data: GeoNames, cities with 15,000+ people.
 
 ## Photos
@@ -28,6 +36,19 @@ If this file and the Design v3 PDF conflict, this file wins.
 - IdempotencyStore: 10 minutes / 200.
 - File reconciliation: every 24 hours, files older than 1 hour.
 - Images: up to 25 million pixels. App cache: 200MB / 160MB / 30 days.
+
+## Email verification (new, not in Design v3)
+- After REGISTER, the server emails a 6-digit code. It is sent with Gmail SMTP (Python's `smtplib` over TLS) from a project Gmail account.
+- The code is valid for 10 minutes and stored only as a hash. 5 wrong tries cancel it. It can be resent at most once a minute.
+- An unverified account cannot log in (new error EMAIL_NOT_VERIFIED). It is deleted after 24 hours, which frees its email and username.
+- New actions VERIFY_EMAIL and RESEND_CODE, and a Verify screen. The details are decided when this step starts.
+
+## Build order
+- Step 1: REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE.
+  - Protection now: login lockout, register limit, dummy hash, message size limit.
+  - Protection later: token bucket, connection caps, timeouts, IdempotencyStore.
+- Step 2: email verification.
+- Forgot password: a possible extra after the core.
 
 ## Scope
 - Chat and Search tabs show "Coming soon".

@@ -14,8 +14,9 @@ Reference: docs/ (Design v3). If code and design conflict, stop and ask me.
 - SQLAlchemy + asyncpg, Alembic migrations. Argon2 for passwords.
 - Own local CA, trusted by the app. UI in English.
 
-## My parts
-- In algorithm and networking code, leave key parts for me to write.
-  Mark them TODO(me), explain what each must do, then review my code.
-- Don't leave design parts (screens, layout, styling) for me. Write those yourself.
-- After I write a part, test it. If it fails, give hints before giving the solution.
+## Who writes the code
+- Claude writes all the code, server and app. No TODO(me) parts.
+- Build one feature at a time, in small steps. Explain each step line by line
+  before committing, so I can explain and defend every line.
+- Steps that need my secrets are mine: the CA passphrase, DB role passwords.
+- Write tests with the code (pytest, flutter test) and run them before each commit.
