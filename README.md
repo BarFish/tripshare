@@ -48,6 +48,12 @@ REVOKE CONNECT ON DATABASE postgres FROM PUBLIC;
 python -m scripts.check_db
 ```
 
+5. Create the tables (Alembic runs every migration that is not applied yet), from the `server` folder:
+
+```powershell
+alembic upgrade head
+```
+
 ## How to run
 
 Server (from the `tripshare` folder):
