@@ -1,0 +1,31 @@
+# OpenSSL settings for the TripShare local CA. Used only by make_certs.ps1.
+# Using our own file means the system's openssl.cnf cannot add extensions we did not choose.
+
+[req]
+distinguished_name = dn
+prompt = no
+
+[dn]
+# Empty: the subject name is given with -subj in make_certs.ps1.
+
+# Extensions for the CA certificate.
+[ca_ext]
+basicConstraints = critical, CA:true, pathlen:0
+keyUsage = critical, keyCertSign, cRLSign
+subjectKeyIdentifier = hash
+
+# Extensions for the server certificate.
+[server_ext]
+basicConstraints = critical, CA:false
+keyUsage = critical, digitalSignature
+extendedKeyUsage = serverAuth
+subjectAltName = @alt_names
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+
+# Names the app may use to reach the server.
+# To add the phone address later: add a line such as IP.3 = 192.168.137.1 and rerun the script.
+[alt_names]
+DNS.1 = localhost
+IP.1 = 127.0.0.1
+IP.2 = 10.0.2.2
