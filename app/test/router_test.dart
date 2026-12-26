@@ -28,11 +28,16 @@ void main() {
     expect(redirectFor(loggedOut, '/login'), isNull);
     expect(redirectFor(loggedOut, '/register'), isNull);
     expect(redirectFor(loggedOut, '/splash'), '/login');
-    expect(redirectFor(loggedOut, '/home'), '/login'); // no tabs without login
+    // No tabs without login.
+    for (final tab in ['/home', '/chat', '/create', '/search', '/profile']) {
+      expect(redirectFor(loggedOut, tab), '/login');
+    }
   });
 
   test('logged in: the tabs, never back to Login', () {
-    expect(redirectFor(loggedIn, '/home'), isNull);
+    for (final tab in ['/home', '/chat', '/create', '/search', '/profile']) {
+      expect(redirectFor(loggedIn, tab), isNull);
+    }
     expect(redirectFor(loggedIn, '/splash'), '/home');
     expect(redirectFor(loggedIn, '/login'), '/home');
     expect(redirectFor(loggedIn, '/register'), '/home');

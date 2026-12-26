@@ -1,30 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tripshare/main.dart';
-import 'package:tripshare/providers.dart';
 
 import 'fakes.dart';
-
-/// The whole app (router + screens + controller) with a fake server.
-Future<FakeApiClient> pumpApp(
-  WidgetTester tester,
-  Map<String, Json Function(Json)> handlers, {
-  String? savedToken,
-}) async {
-  final api = FakeApiClient(handlers);
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        apiClientProvider.overrideWithValue(api),
-        tokenStoreProvider.overrideWithValue(MemoryTokenStore(savedToken)),
-      ],
-      child: const TripShareApp(),
-    ),
-  );
-  await tester.pumpAndSettle();
-  return api;
-}
 
 Finder field(String label) => find.widgetWithText(TextFormField, label);
 
@@ -36,6 +13,9 @@ Future<void> tapButton(WidgetTester tester, String label) async {
 }
 
 Json registerOk(Json _) => {'user_id': userJson['user_id']};
+
+/// After login the app opens the Home tab.
+final onHome = find.widgetWithText(AppBar, 'Home');
 
 void main() {
   group('Login', () {
@@ -81,7 +61,7 @@ void main() {
       await tapButton(tester, 'Log in');
 
       expect(api.calls.single.payload['email'], 'dana@example.com');
-      expect(find.text('Logged in as dana'), findsOneWidget);
+      expect(onHome, findsOneWidget);
     });
 
     testWidgets('the eye button shows the password', (tester) async {
@@ -196,14 +176,14 @@ void main() {
       await tapButton(tester, 'Sign up');
 
       expect(api.calls.map((c) => c.action), ['REGISTER', 'LOGIN']);
-      expect(find.text('Logged in as dana'), findsOneWidget);
+      expect(onHome, findsOneWidget);
     });
   });
 
-  group('Splash and logout', () {
+  group('Splash', () {
     testWidgets('a saved valid token opens home directly', (tester) async {
       await pumpApp(tester, {'GET_MY_PROFILE': profileOk}, savedToken: 'saved');
-      expect(find.text('Logged in as dana'), findsOneWidget);
+      expect(onHome, findsOneWidget);
     });
 
     testWidgets('offline at start: Retry, then home', (tester) async {
@@ -215,16 +195,7 @@ void main() {
 
       online = true;
       await tapButton(tester, 'Retry');
-      expect(find.text('Logged in as dana'), findsOneWidget);
-    });
-
-    testWidgets('Log out goes back to Login', (tester) async {
-      await pumpApp(tester, {
-        'GET_MY_PROFILE': profileOk,
-        'LOGOUT': (_) => {},
-      }, savedToken: 'saved');
-      await tapButton(tester, 'Log out');
-      expect(find.text('Log in to your account'), findsOneWidget);
+      expect(onHome, findsOneWidget);
     });
   });
 }

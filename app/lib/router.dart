@@ -4,7 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import 'controllers/auth_controller.dart';
 import 'models/user.dart';
+import 'screens/home_shell.dart';
+import 'screens/in_development_page.dart';
 import 'screens/login_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/splash_screen.dart';
 
@@ -20,13 +23,18 @@ String? redirectFor(AsyncValue<User?> auth, String location) {
 
   final loggedIn = auth.value != null;
   if (!loggedIn) {
-    // Logged out: only Login and Register are allowed.
+    // Logged out: only Login and Register are allowed (no tabs).
     return authPages.contains(location) ? null : '/login';
   }
   // Logged in: never back to splash, Login or Register.
   if (location == '/splash' || authPages.contains(location)) return '/home';
   return null;
 }
+
+/// One tab: a branch with its own page stack.
+StatefulShellBranch _tab(String path, Widget page) => StatefulShellBranch(
+  routes: [GoRoute(path: path, builder: (_, _) => page)],
+);
 
 final routerProvider = Provider<GoRouter>((ref) {
   // go_router runs redirect again whenever this notifier changes;
@@ -43,7 +51,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
-      GoRoute(path: '/home', builder: (_, _) => const _TemporaryHomePage()),
+      // The 5 tabs. indexedStack keeps every opened tab alive, so switching
+      // tabs doesn't lose what was on the screen.
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => HomeShell(shell: shell),
+        branches: [
+          _tab('/home', const InDevelopmentPage(title: 'Home')),
+          _tab('/chat', const InDevelopmentPage(title: 'Chat')),
+          _tab('/create', const InDevelopmentPage(title: 'Create')),
+          _tab('/search', const InDevelopmentPage(title: 'Search')),
+          _tab('/profile', const ProfileScreen()),
+        ],
+      ),
     ],
   );
 
@@ -53,32 +72,3 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
-
-/// TEMPORARY (step 13 only): replaced by the tab bar in step 14.
-class _TemporaryHomePage extends ConsumerWidget {
-  const _TemporaryHomePage();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authControllerProvider).value;
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Logged in as ${user?.displayName ?? ''}'),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () =>
-                    ref.read(authControllerProvider.notifier).logout(),
-                child: const Text('Log out'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

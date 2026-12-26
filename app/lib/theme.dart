@@ -41,5 +41,24 @@ ThemeData buildAppTheme() {
         shape: const RoundedRectangleBorder(borderRadius: radius),
       ),
     ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        shape: const RoundedRectangleBorder(borderRadius: radius),
+        side: BorderSide(color: Colors.grey.shade300),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: brandBlue.withValues(alpha: 0.12), // light blue pill
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? brandBlue
+              : Colors.grey.shade600,
+        ),
+      ),
+    ),
   );
 }

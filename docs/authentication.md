@@ -25,8 +25,8 @@ design, blue accent `#2563EB`.
 | 11 | App: API client (TLS 1.3, our CA only) | Done |
 | 12 | App: token storage + login state (`AuthController`) | Done |
 | 13 | App: Login, Register, splash + router | Done |
-| 14 | App: nav bar, "In development" pages, Profile | Next |
-| 15 | End-to-end test on the emulator | |
+| 14 | App: nav bar, "In development" pages, Profile | Done |
+| 15 | End-to-end test on the emulator | Next |
 
 Run the server tests from `server/` (venv active): `pytest`.
 
@@ -205,3 +205,13 @@ Run the server tests from `server/` (venv active): `pytest`.
   server still checks everything. 202/203 show under the email/username.
 - While a request runs, the button shows a spinner and is disabled, so
   nothing is sent twice.
+
+## 14. Tabs + Profile (app)
+
+- **Bottom bar:** Home, Chat, Create, Search, Profile (design §5.1), icons
+  only; labels stay as tooltips for screen readers.
+- `StatefulShellRoute.indexedStack`: each tab keeps its own pages while
+  another tab is open.
+- Home, Chat, Create and Search share one "In development" page.
+- **Profile:** the display name on top, and Log out. (In the design, Log
+  out is in S14 Settings; it moves there when Settings is built.)
