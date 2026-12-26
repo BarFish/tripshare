@@ -22,7 +22,8 @@ design, blue accent `#2563EB`.
 | 8 | Validation + REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE | Done |
 | 9 | App setup: libraries, CA asset, config, theme | Done |
 | 10 | App: frame encoder/decoder (`ProtocolCodec`) | Done |
-| 11–14 | App: API client, auth state, screens, nav bar | Next: 11 |
+| 11 | App: API client (TLS 1.3, our CA only) | Done |
+| 12–14 | App: auth state, screens, nav bar | Next: 12 |
 | 15 | End-to-end test on the emulator | |
 
 Run the server tests from `server/` (venv active): `pytest`.
@@ -159,3 +160,18 @@ Run the server tests from `server/` (venv active): `pytest`.
 - **Same 64 KiB limit as the server**, checked on the length before waiting
   for the body, so a bad server can't make the app collect huge data.
 - A frame cut off when the connection closes is dropped.
+
+## 11. API client (app)
+
+- `ApiClient` (design §3.6) opens one `SecureSocket`:
+  `SecurityContext(withTrustedRoots: false)` + **only our CA**, minimum TLS
+  1.3, and the host name must match the certificate. A server with a
+  certificate from any other CA is refused (tested with a throwaway CA).
+- `send(action, payload)` adds `version`, a new UUID `request_id` and the
+  token, and waits on a `Completer` stored under that `request_id`. Answers
+  can come in any order; each goes to its own request.
+- Status ERROR → `ApiException(code, name, message)`; the app decides by
+  the code. No answer (no server, lost connection, TLS failure, 15 s
+  timeout) → `ApiConnectionException`. A lost connection reconnects on the
+  next request.
+- Checked against the real Python server: wrong LOGIN → 201.
