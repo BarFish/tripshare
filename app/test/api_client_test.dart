@@ -18,8 +18,7 @@ const codec = ProtocolCodec();
 /// A TLS 1.3 test server on 127.0.0.1 that calls [onRequest] for every
 /// request frame. It answers only when [onRequest] calls reply.
 class TestServer {
-  final void Function(Json request, Reply reply, SecureSocket client)
-      onRequest;
+  final void Function(Json request, Reply reply, SecureSocket client) onRequest;
   final List<Json> requests = [];
   late final SecureServerSocket _server;
   int connections = 0;
@@ -39,8 +38,11 @@ class TestServer {
       codec.decode(client).listen((body) {
         final request = jsonDecode(utf8.decode(body)) as Json;
         requests.add(request);
-        onRequest(request, (response) => client.add(codec.encodeJson(response)),
-            client);
+        onRequest(
+          request,
+          (response) => client.add(codec.encodeJson(response)),
+          client,
+        );
       }, onError: (_) {});
     }, onError: (_) {});
   }
@@ -49,36 +51,39 @@ class TestServer {
 }
 
 Json ok(Json request, Json data) => {
-      'version': 1,
-      'request_id': request['request_id'],
-      'status': 'SUCCESS',
-      'data': data,
-    };
+  'version': 1,
+  'request_id': request['request_id'],
+  'status': 'SUCCESS',
+  'data': data,
+};
 
 Json error(Object? requestId, int code, String name, String message) => {
-      'version': 1,
-      'request_id': requestId,
-      'status': 'ERROR',
-      'error': {'code': code, 'name': name, 'message': message},
-    };
+  'version': 1,
+  'request_id': requestId,
+  'status': 'ERROR',
+  'error': {'code': code, 'name': name, 'message': message},
+};
 
-ApiClient clientFor(TestServer server,
-        {List<int>? ca, Duration timeout = const Duration(seconds: 5)}) =>
-    ApiClient(
-      host: '127.0.0.1',
-      port: server.port,
-      caCert: ca ?? caCert,
-      requestTimeout: timeout,
-    );
+ApiClient clientFor(
+  TestServer server, {
+  List<int>? ca,
+  Duration timeout = const Duration(seconds: 5),
+}) => ApiClient(
+  host: '127.0.0.1',
+  port: server.port,
+  caCert: ca ?? caCert,
+  requestTimeout: timeout,
+);
 
 void main() {
   late TestServer server;
   late ApiClient client;
 
   Future<void> startServer(
-      void Function(Json request, Reply reply, SecureSocket client) onRequest,
-      {List<int>? ca,
-      Duration timeout = const Duration(seconds: 5)}) async {
+    void Function(Json request, Reply reply, SecureSocket client) onRequest, {
+    List<int>? ca,
+    Duration timeout = const Duration(seconds: 5),
+  }) async {
     server = TestServer(onRequest);
     await server.start();
     client = clientFor(server, ca: ca, timeout: timeout);
@@ -114,14 +119,24 @@ void main() {
   });
 
   test('an ERROR response becomes an ApiException', () async {
-    await startServer((request, reply, _) => reply(error(request['request_id'],
-        201, 'INVALID_CREDENTIALS', 'Wrong email or password')));
+    await startServer(
+      (request, reply, _) => reply(
+        error(
+          request['request_id'],
+          201,
+          'INVALID_CREDENTIALS',
+          'Wrong email or password',
+        ),
+      ),
+    );
 
     expect(
       client.send('LOGIN', {}),
-      throwsA(isA<ApiException>()
-          .having((e) => e.code, 'code', 201)
-          .having((e) => e.name, 'name', 'INVALID_CREDENTIALS')),
+      throwsA(
+        isA<ApiException>()
+            .having((e) => e.code, 'code', 201)
+            .having((e) => e.name, 'name', 'INVALID_CREDENTIALS'),
+      ),
     );
   });
 
@@ -137,8 +152,10 @@ void main() {
       }
     });
 
-    final results = await Future.wait(
-        [client.send('FIRST'), client.send('SECOND')]);
+    final results = await Future.wait([
+      client.send('FIRST'),
+      client.send('SECOND'),
+    ]);
 
     expect(results[0], {'action': 'FIRST'});
     expect(results[1], {'action': 'SECOND'});
@@ -146,13 +163,20 @@ void main() {
   });
 
   test('refuses a server whose certificate is not from our CA', () async {
-    await startServer((request, reply, _) => reply(ok(request, {})),
-        ca: otherCaCert);
+    await startServer(
+      (request, reply, _) => reply(ok(request, {})),
+      ca: otherCaCert,
+    );
 
     expect(
       client.send('LOGIN', {}),
-      throwsA(isA<ApiConnectionException>()
-          .having((e) => e.message, 'message', 'Secure connection failed')),
+      throwsA(
+        isA<ApiConnectionException>().having(
+          (e) => e.message,
+          'message',
+          'Secure connection failed',
+        ),
+      ),
     );
   });
 
@@ -162,43 +186,61 @@ void main() {
 
     expect(
       client.send('LOGIN', {}),
-      throwsA(isA<ApiConnectionException>()
-          .having((e) => e.message, 'message', "Can't reach the server")),
+      throwsA(
+        isA<ApiConnectionException>().having(
+          (e) => e.message,
+          'message',
+          "Can't reach the server",
+        ),
+      ),
     );
   });
 
-  test('a lost connection fails the request; the next one reconnects',
-      () async {
-    var first = true;
-    await startServer((request, reply, socket) {
-      if (first) {
-        first = false;
-        socket.destroy(); // drop the connection without answering
-      } else {
-        reply(ok(request, {'again': true}));
-      }
-    });
+  test(
+    'a lost connection fails the request; the next one reconnects',
+    () async {
+      var first = true;
+      await startServer((request, reply, socket) {
+        if (first) {
+          first = false;
+          socket.destroy(); // drop the connection without answering
+        } else {
+          reply(ok(request, {'again': true}));
+        }
+      });
 
-    await expectLater(
-        client.send('ONE'), throwsA(isA<ApiConnectionException>()));
-    expect(await client.send('TWO'), {'again': true});
-    expect(server.connections, 2);
-  });
+      await expectLater(
+        client.send('ONE'),
+        throwsA(isA<ApiConnectionException>()),
+      );
+      expect(await client.send('TWO'), {'again': true});
+      expect(server.connections, 2);
+    },
+  );
 
   test('no answer in time is a connection error', () async {
-    await startServer((request, reply, _) {},
-        timeout: const Duration(milliseconds: 300));
+    await startServer(
+      (request, reply, _) {},
+      timeout: const Duration(milliseconds: 300),
+    );
 
     expect(
       client.send('LOGIN', {}),
-      throwsA(isA<ApiConnectionException>().having(
-          (e) => e.message, 'message', 'The server took too long to answer')),
+      throwsA(
+        isA<ApiConnectionException>().having(
+          (e) => e.message,
+          'message',
+          'The server took too long to answer',
+        ),
+      ),
     );
   });
 
   test('an error with no request_id fails the waiting request', () async {
-    await startServer((request, reply, _) =>
-        reply(error(null, 101, 'INVALID_JSON', 'Invalid JSON')));
+    await startServer(
+      (request, reply, _) =>
+          reply(error(null, 101, 'INVALID_JSON', 'Invalid JSON')),
+    );
 
     expect(
       client.send('LOGIN', {}),

@@ -33,8 +33,10 @@ void main() {
 
     test('refuses a message over the limit', () {
       const small = ProtocolCodec(maxJsonSize: 10);
-      expect(() => small.encodeJson({'text': 'more than ten bytes'}),
-          throwsA(isA<ProtocolException>()));
+      expect(
+        () => small.encodeJson({'text': 'more than ten bytes'}),
+        throwsA(isA<ProtocolException>()),
+      );
     });
   });
 
@@ -48,7 +50,7 @@ void main() {
         frame.sublist(9),
       ];
       expect(await decodeAll(chunks), [
-        {'action': 'LOGIN'}
+        {'action': 'LOGIN'},
       ]);
     });
 
@@ -59,12 +61,11 @@ void main() {
       ]);
       expect(await decodeAll([chunk]), [
         {'n': 1},
-        {'n': 2}
+        {'n': 2},
       ]);
     });
 
-    test('the end of one frame and the start of the next in 1 chunk',
-        () async {
+    test('the end of one frame and the start of the next in 1 chunk', () async {
       final a = codec.encodeJson({'n': 1});
       final b = codec.encodeJson({'n': 2});
       final chunks = [
@@ -74,15 +75,17 @@ void main() {
       ];
       expect(await decodeAll(chunks), [
         {'n': 1},
-        {'n': 2}
+        {'n': 2},
       ]);
     });
 
     test('a frame bigger than the limit is an error', () async {
       // Claims 65,537 bytes: one over the limit.
       final chunk = bytes([0x00, 0x01, 0x00, 0x01]);
-      expect(codec.decode(Stream.value(chunk)).toList(),
-          throwsA(isA<ProtocolException>()));
+      expect(
+        codec.decode(Stream.value(chunk)).toList(),
+        throwsA(isA<ProtocolException>()),
+      );
     });
 
     test('a frame cut off by a closed connection is dropped', () async {

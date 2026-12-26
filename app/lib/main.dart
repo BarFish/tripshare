@@ -2,11 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'network/api_client.dart';
+import 'providers.dart';
 import 'theme.dart';
 
-void main() {
-  // ProviderScope holds the app's Riverpod state (the logged-in user, later).
-  runApp(const ProviderScope(child: TripShareApp()));
+Future<void> main() async {
+  // Needed before reading an asset (the CA certificate) in main().
+  WidgetsFlutterBinding.ensureInitialized();
+  final api = await ApiClient.fromConfig();
+
+  // ProviderScope holds the app's Riverpod state; the override gives every
+  // part of the app the same ApiClient.
+  runApp(
+    ProviderScope(
+      overrides: [apiClientProvider.overrideWithValue(api)],
+      child: const TripShareApp(),
+    ),
+  );
 }
 
 class TripShareApp extends StatelessWidget {
@@ -70,7 +81,10 @@ class _ServerCheckPageState extends State<ServerCheckPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('TripShare', style: Theme.of(context).textTheme.headlineMedium),
+            Text(
+              'TripShare',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
             const SizedBox(height: 32),
             FilledButton(
               onPressed: _busy ? null : _check,

@@ -23,7 +23,8 @@ design, blue accent `#2563EB`.
 | 9 | App setup: libraries, CA asset, config, theme | Done |
 | 10 | App: frame encoder/decoder (`ProtocolCodec`) | Done |
 | 11 | App: API client (TLS 1.3, our CA only) | Done |
-| 12–14 | App: auth state, screens, nav bar | Next: 12 |
+| 12 | App: token storage + login state (`AuthController`) | Done |
+| 13–14 | App: screens, nav bar | Next: 13 |
 | 15 | End-to-end test on the emulator | |
 
 Run the server tests from `server/` (venv active): `pytest`.
@@ -175,3 +176,18 @@ Run the server tests from `server/` (venv active): `pytest`.
   timeout) → `ApiConnectionException`. A lost connection reconnects on the
   next request.
 - Checked against the real Python server: wrong LOGIN → 201.
+
+## 12. Login state (app)
+
+- **Token storage:** `SecureTokenStore` uses `flutter_secure_storage`
+  (encrypted with an Android Keystore key; other apps can't read it).
+- **`AuthController`** (Riverpod `AsyncNotifier<User?>`): loading /
+  `null` = logged out / a `User` = logged in / error = no connection at start.
+- **At start:** no token → logged out. A token → GET_MY_PROFILE. 204/205/206
+  → token deleted, logged out (§5.3). No connection → error + Retry; the
+  token is **kept**, since the session may still be valid.
+- **Register** = REGISTER then LOGIN (§6.2). Login errors go to the screen;
+  the state stays logged out.
+- **Logout** forgets the token even offline (it then expires on the server).
+- **Providers** (`apiClientProvider`, `tokenStoreProvider`) let tests swap in
+  a fake server and an in-memory store.

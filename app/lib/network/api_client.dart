@@ -84,8 +84,7 @@ class ApiClient {
   Future<SecureSocket> connect() {
     final socket = _socket;
     if (socket != null) return Future.value(socket);
-    return _connecting ??=
-        _openSocket().whenComplete(() => _connecting = null);
+    return _connecting ??= _openSocket().whenComplete(() => _connecting = null);
   }
 
   /// Sends one request and returns the response's `data`.
@@ -111,8 +110,7 @@ class ApiClient {
       socket.add(_codec.encodeJson(request));
       return await completer.future.timeout(requestTimeout);
     } on TimeoutException {
-      throw const ApiConnectionException(
-          'The server took too long to answer');
+      throw const ApiConnectionException('The server took too long to answer');
     } finally {
       _pending.remove(requestId);
     }
@@ -154,7 +152,9 @@ class ApiClient {
 
     _socket = socket;
     socket.done.ignore(); // write errors also end the stream below
-    _codec.decode(socket).listen(
+    _codec
+        .decode(socket)
+        .listen(
           _onFrame,
           onError: (Object _) => _lost(socket),
           onDone: () => _lost(socket),
@@ -180,8 +180,10 @@ class ApiClient {
     if (requestId is! String) {
       // The server could not read a request (e.g. 101, 104), so it can't
       // say which one. Fail them all.
-      _failAll(_errorFrom(response) ??
-          const ApiConnectionException('Bad response from the server'));
+      _failAll(
+        _errorFrom(response) ??
+            const ApiConnectionException('Bad response from the server'),
+      );
       return;
     }
 
@@ -192,8 +194,10 @@ class ApiClient {
     if (response['status'] == 'SUCCESS' && data is Map<String, dynamic>) {
       completer.complete(data);
     } else {
-      completer.completeError(_errorFrom(response) ??
-          const ApiConnectionException('Bad response from the server'));
+      completer.completeError(
+        _errorFrom(response) ??
+            const ApiConnectionException('Bad response from the server'),
+      );
     }
   }
 

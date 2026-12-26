@@ -9,10 +9,7 @@ ThemeData buildAppTheme() {
   final colors = ColorScheme.fromSeed(
     seedColor: brandBlue,
     brightness: Brightness.light,
-  ).copyWith(
-    primary: brandBlue,
-    surface: Colors.white,
-  );
+  ).copyWith(primary: brandBlue, surface: Colors.white);
 
   const radius = BorderRadius.all(Radius.circular(12));
 

@@ -47,8 +47,7 @@ class ProtocolCodec {
 
       // A chunk may complete more than one frame, so loop.
       while (buffer.length >= lengthPrefixSize) {
-        final length =
-            ByteData.sublistView(buffer).getUint32(0, Endian.big);
+        final length = ByteData.sublistView(buffer).getUint32(0, Endian.big);
 
         // Check the length before waiting for the body, so a bad server
         // can't make us collect gigabytes.

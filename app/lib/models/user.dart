@@ -1,0 +1,35 @@
+/// The logged-in user, as LOGIN's `user` and GET_MY_PROFILE's `profile`
+/// send it (extra fields such as bio are ignored for now).
+class User {
+  final String userId;
+  final String username;
+  final String displayName;
+  final String accountType; // "PUBLIC" or "PRIVATE"
+
+  const User({
+    required this.userId,
+    required this.username,
+    required this.displayName,
+    required this.accountType,
+  });
+
+  /// Throws [FormatException] if a field is missing or not text,
+  /// so a bad answer never becomes a half-filled user.
+  factory User.fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw const FormatException('User: not an object');
+    }
+    String text(String field) {
+      final value = json[field];
+      if (value is! String) throw FormatException('User: bad $field');
+      return value;
+    }
+
+    return User(
+      userId: text('user_id'),
+      username: text('username'),
+      displayName: text('display_name'),
+      accountType: text('account_type'),
+    );
+  }
+}
