@@ -1,14 +1,12 @@
 """Integration tests: a real TLS client talks to a real TcpServer.
 
-The server uses tripshare_test and small test handlers; the real auth
-handlers come in step 8.
+The server uses tripshare_test and small test handlers, to test the
+server and dispatcher on their own (the real actions: test_auth_flow.py).
 """
 
-import asyncio
 import contextlib
 import json
 import ssl
-import uuid
 
 import pytest
 
@@ -21,9 +19,9 @@ from network.dispatcher import RequestContext, RequestDispatcher
 from network.tcp_server import TcpServer, create_ssl_context
 from protocol.errors import ApiError, ErrorCode
 from security.session_manager import SessionManager
+from tests.tls_client import call, client_context, connect, message, receive
 
 settings = load_settings()
-CA_FILE = settings.tls_cert.parent / "ca.crt"
 
 
 # ---- test handlers ----
@@ -73,50 +71,6 @@ async def server(engine):
     await tcp_server.stop()
 
 
-def client_context() -> ssl.SSLContext:
-    """Like the app: trusts only our CA and checks the server name."""
-    return ssl.create_default_context(cafile=CA_FILE)
-
-
-@contextlib.asynccontextmanager
-async def connect(server, context=None):
-    reader, writer = await asyncio.open_connection(
-        "127.0.0.1", server.port,
-        ssl=context or client_context(), server_hostname="localhost",
-    )
-    try:
-        yield reader, writer
-    finally:
-        writer.close()
-        with contextlib.suppress(ConnectionError, ssl.SSLError):
-            await writer.wait_closed()
-
-
-async def send(writer, body: bytes) -> None:
-    writer.write(len(body).to_bytes(4, "big") + body)
-    await writer.drain()
-
-
-async def receive(reader) -> dict:
-    length = int.from_bytes(await reader.readexactly(4), "big")
-    return json.loads(await reader.readexactly(length))
-
-
-def message(action: str, token=None, **payload) -> bytes:
-    request = {
-        "version": 1,
-        "request_id": str(uuid.uuid4()),
-        "action": action,
-        "payload": payload,
-    }
-    if token is not None:
-        request["session_token"] = token
-    return json.dumps(request).encode()
-
-
-async def call(reader, writer, body: bytes) -> dict:
-    await send(writer, body)
-    return await receive(reader)
 
 
 # ---- tests ----

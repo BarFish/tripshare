@@ -19,8 +19,8 @@ design, blue accent `#2563EB`.
 | 5 | Parsing requests + building responses | Done |
 | 6 | Password hashing + session manager | Done |
 | 7 | TLS server + dispatcher + `main.py` | Done |
-| 8 | Validation + REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE | Next |
-| 9–14 | App: setup, codec, API client, auth state, screens, nav bar | |
+| 8 | Validation + REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE | Done |
+| 9–14 | App: setup, codec, API client, auth state, screens, nav bar | Next: 9 |
 | 15 | End-to-end test on the emulator | |
 
 Run the server tests from `server/` (venv active): `pytest`.
@@ -118,3 +118,19 @@ Run the server tests from `server/` (venv active): `pytest`.
 - Tests: a real TLS client trusting only `ca.crt`. TLS 1.2 is refused, and a
   client that doesn't trust our CA refuses the server.
 - Run: `python main.py` from `server/` (venv active). Ctrl+C stops it.
+## 8. The 4 actions — `services/`, `network/routes.py` (§3.4, §4.4)
+- **Validation** (106): username 3–30 of `[A-Za-z0-9_.]`, email format
+  (≤ 255, one `@`, a dot in the domain, no spaces), password 8–128 with a
+  letter and a digit. A missing or non-text field → 102.
+- **REGISTER:** email lowercased; duplicates → 202 / 203; Argon2id hash in a
+  thread (`asyncio.to_thread`); `display_name = username`. The checks give a
+  clear error; the **UNIQUE constraint is the real guard** when two sign ups
+  race (the `IntegrityError` becomes 202 / 203).
+- **LOGIN:** wrong password and unknown email get the **same 201**. For an
+  unknown email the server still runs Argon2 on a dummy hash, so the response
+  time doesn't reveal which emails exist.
+- **LOGOUT** revokes the session. **GET_MY_PROFILE** returns `data.profile`
+  (design §4.4): user fields + `bio`, `profile_photo_id`; counts come with Follows.
+- Responses never contain the email or the password hash.
+- Handlers (`routes.py`) only read the payload, call a service and build the
+  data; the logic is in the services.

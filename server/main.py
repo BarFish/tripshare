@@ -5,7 +5,8 @@ import logging
 
 from config import load_settings
 from data.db import create_engine, create_session_factory
-from network.dispatcher import Handler, RequestDispatcher
+from network.dispatcher import RequestDispatcher
+from network.routes import build_routes
 from network.tcp_server import TcpServer, create_ssl_context
 
 logger = logging.getLogger("tripshare")
@@ -18,9 +19,8 @@ async def main() -> None:
     engine = create_engine(settings)
     session_factory = create_session_factory(engine)
 
-    # action name -> handler. The auth actions are added in step 8.
-    routes: dict[str, Handler] = {}
-    dispatcher = RequestDispatcher(routes, session_factory)
+    # action name -> handler (REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE).
+    dispatcher = RequestDispatcher(build_routes(), session_factory)
 
     ssl_context = create_ssl_context(settings.tls_cert, settings.tls_key)
     server = TcpServer(settings.host, settings.api_port, ssl_context, dispatcher)
