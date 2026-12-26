@@ -24,7 +24,8 @@ design, blue accent `#2563EB`.
 | 10 | App: frame encoder/decoder (`ProtocolCodec`) | Done |
 | 11 | App: API client (TLS 1.3, our CA only) | Done |
 | 12 | App: token storage + login state (`AuthController`) | Done |
-| 13–14 | App: screens, nav bar | Next: 13 |
+| 13 | App: Login, Register, splash + router | Done |
+| 14 | App: nav bar, "In development" pages, Profile | Next |
 | 15 | End-to-end test on the emulator | |
 
 Run the server tests from `server/` (venv active): `pytest`.
@@ -191,3 +192,16 @@ Run the server tests from `server/` (venv active): `pytest`.
 - **Logout** forgets the token even offline (it then expires on the server).
 - **Providers** (`apiClientProvider`, `tokenStoreProvider`) let tests swap in
   a fake server and an in-memory store.
+
+## 13. Screens + router (app)
+
+- **Router** (`go_router`): `redirectFor(authState, location)` decides the
+  page from the login state only: loading/offline → splash, logged out →
+  Login/Register only, logged in → home. Without login there is no way to
+  the tabs.
+- **Login:** one general error ("Wrong email or password", design §5.4).
+- **Register:** the server's input rules are copied in the app
+  (`validation.dart`), plus "passwords match". This is for comfort; the
+  server still checks everything. 202/203 show under the email/username.
+- While a request runs, the button shows a spinner and is disabled, so
+  nothing is sent twice.

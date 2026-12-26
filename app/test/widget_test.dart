@@ -5,11 +5,23 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tripshare/config.dart';
 import 'package:tripshare/main.dart';
+import 'package:tripshare/providers.dart';
 import 'package:tripshare/theme.dart';
+
+import 'fakes.dart';
 
 void main() {
   testWidgets('app starts with the TripShare theme', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: TripShareApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          apiClientProvider.overrideWithValue(FakeApiClient({})),
+          tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
+        ],
+        child: const TripShareApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     expect(find.text('TripShare'), findsOneWidget);
 
