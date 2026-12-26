@@ -20,7 +20,8 @@ design, blue accent `#2563EB`.
 | 6 | Password hashing + session manager | Done |
 | 7 | TLS server + dispatcher + `main.py` | Done |
 | 8 | Validation + REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE | Done |
-| 9–14 | App: setup, codec, API client, auth state, screens, nav bar | Next: 9 |
+| 9 | App setup: libraries, CA asset, config, theme | Done |
+| 10–14 | App: codec, API client, auth state, screens, nav bar | Next: 10 |
 | 15 | End-to-end test on the emulator | |
 
 Run the server tests from `server/` (venv active): `pytest`.
@@ -134,3 +135,16 @@ Run the server tests from `server/` (venv active): `pytest`.
 - Responses never contain the email or the password hash.
 - Handlers (`routes.py`) only read the payload, call a service and build the
   data; the logic is in the services.
+
+## 9. App setup
+
+- **Libraries, pinned exactly:** `flutter_riverpod` 2.6.1 (state),
+  `go_router` 17.5.0 (screens), `flutter_secure_storage` 11.2.0 (token),
+  `uuid` 4.7.0 (`request_id`). The newer Riverpod 3 / go_router 18 need
+  Dart 3.12; we have 3.11.5.
+- **`assets/certs/ca.crt`:** a copy of our CA certificate (public, no key).
+  The app will trust only this CA, so a fake server can't pretend to be ours.
+- **`config.dart`:** server `10.0.2.2:8443` (the emulator's name for the
+  laptop); a real phone uses `--dart-define=SERVER_HOST=...`.
+- **`theme.dart`:** light, white, blue `#2563EB`, gray outlined fields,
+  full-width buttons. The demo counter app was replaced.
