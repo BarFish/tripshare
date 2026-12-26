@@ -25,8 +25,8 @@ Email verification comes next, as a separate feature (see `docs/decisions.md`).
 | 0 | Setup: CA and certificates, PostgreSQL, `.env` config, branch | Done |
 | 1 | `data/db.py` + `data/models.py` (User, UserSession) | Done |
 | 2 | Alembic setup + first migration (tables created) | Done |
-| 3 | Repositories (database queries), first tests | Next |
-| 4 | `protocol/errors.py` + `protocol/framing.py` | |
+| 3 | Repositories (database queries), first tests | Done |
+| 4 | `protocol/errors.py` + `protocol/framing.py` | Next |
 | 5 | `protocol/messages.py` (parse requests, build responses) | |
 | 6 | TLS server + dispatcher + `main.py` | |
 | 7 | Password hashing (Argon2id) + session manager | |
@@ -219,3 +219,73 @@ worse:
 code; Alembic keeps the real PostgreSQL schema in sync with them through
 versioned, reversible migration files stored in Git, so every schema change is
 recorded, repeatable and done without losing data.
+
+---
+
+## Step 3: Repositories and the first tests
+
+Files: `server/data/user_repository.py`, `server/data/session_repository.py`,
+`server/pytest.ini`, `server/tests/conftest.py`,
+`server/tests/test_user_repository.py`, `server/tests/test_session_repository.py`.
+Design §3.5.
+
+### What was done
+
+- `UserRepository`: `get_by_id`, `get_by_email`, `get_by_username`, `create`.
+- `SessionRepository`: `create`, `get_by_hash`, `revoke`.
+- 11 tests against `tripshare_test`; all pass (`pytest` from `server/`).
+- The other §3.5 methods (`UserRepository.update`,
+  `SessionRepository.delete_expired`) are added when a feature needs them.
+
+### Explanations
+
+**Repository.** The only class that queries one table. Services (step 8) call
+`user_repo.get_by_email(...)` and never write queries themselves. So all the
+SQL for a table is in one small file: easy to check, easy to test, and easy to
+change without touching the rest of the server.
+
+**Repositories never commit.** Each one gets the `AsyncSession` of the current
+request. The service calls several repositories and then commits once, so one
+request is one transaction: it is saved completely or not at all.
+
+**`flush()` vs `commit()`.** `flush()` sends the `INSERT` to PostgreSQL now,
+inside the open transaction, but doesn't save it for good. That way `create`
+returns the user with `created_at` filled in, and a duplicate username or email
+raises `IntegrityError` right there. `commit()` (in the service) makes it final.
+
+**Queries are parameterized.** `select(User).where(User.email == email)` sends
+the email separately from the SQL text, so input like `' OR 1=1 --` is just a
+strange email, not SQL (no SQL injection).
+
+**`get_by_hash` returns expired and revoked sessions too.** The repository only
+fetches. Deciding whether a session is still valid is the SessionManager's job
+(step 7), so that rule lives in one place.
+
+**`revoke` keeps the row.** Logout sets `revoked = true` instead of deleting.
+The token can't be used again, and the record stays for auditing.
+
+**Testing setup.**
+
+- `pytest.ini`: tests are in `tests/`; `server/` is on the import path;
+  `asyncio_mode = auto` lets tests be `async def` (pytest-asyncio).
+- `conftest.py` has two fixtures, which pytest passes to any test that names
+  them as a parameter:
+  - `engine`: connects to `tripshare_test`, checks it really is the test
+    database, then drops and creates all tables, so every test starts empty.
+  - `db_session`: one `AsyncSession`, like a single request gets.
+- Tests use `create_all`, not Alembic: they need the tables, not the history.
+
+**What the tests prove.**
+
+| Test | Proves |
+|---|---|
+| create fills defaults | `user_id`, `account_type = 'public'`, `created_at` are filled in |
+| get by id / email / username | all three lookups find the user |
+| unknown user | returns `None`, no error |
+| username case-sensitive | `Dana` doesn't find `dana` |
+| duplicate email / username | the UNIQUE constraints reject them (`IntegrityError`) |
+| short username | the CHECK constraint rejects 2 characters |
+| session create + get by hash | a session is found by its token hash |
+| unknown hash | returns `None` |
+| revoke | `revoked` is really `true` in the database |
+| delete user | `ON DELETE CASCADE` deletes their sessions |
