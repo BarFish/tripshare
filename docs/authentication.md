@@ -18,8 +18,8 @@ design, blue accent `#2563EB`.
 | 4 | Error codes + reading frames | Done |
 | 5 | Parsing requests + building responses | Done |
 | 6 | Password hashing + session manager | Done |
-| 7 | TLS server + dispatcher + `main.py` | Next |
-| 8 | Validation + REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE | |
+| 7 | TLS server + dispatcher + `main.py` | Done |
+| 8 | Validation + REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE | Next |
 | 9–14 | App: setup, codec, API client, auth state, screens, nav bar | |
 | 15 | End-to-end test on the emulator | |
 
@@ -104,3 +104,17 @@ Run the server tests from `server/` (venv active): `pytest`.
   256 random bits, so there is nothing to guess.
 - `validate_token`: unknown or revoked → **205**, expired (30 days) → **206**,
   otherwise the `user_id`.
+## 7. The server — `network/tcp_server.py`, `client_connection.py`, `dispatcher.py`, `main.py` (§3.2)
+- **`TcpServer`:** `asyncio.start_server` on 8443 with **TLS 1.3 only**
+  (minimum = maximum = 1.3). One task per client runs the loop: read frame →
+  parse → dispatch. 101/102/105 keep the connection open; 104 closes it.
+- **`ClientConnection`:** one client's reader/writer. `drain()` makes the
+  server wait if a client doesn't read, so its memory can't grow.
+- **`RequestDispatcher`:** unknown action → 103; every action except REGISTER
+  and LOGIN needs a valid token (204/205/206). **One database session per
+  request**, committed only if the handler succeeds; any error rolls it back.
+  An unexpected error → 107 to the client, the traceback only in the server
+  log (never the payload or the token).
+- Tests: a real TLS client trusting only `ca.crt`. TLS 1.2 is refused, and a
+  client that doesn't trust our CA refuses the server.
+- Run: `python main.py` from `server/` (venv active). Ctrl+C stops it.
