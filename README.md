@@ -8,7 +8,7 @@ An Android app for documenting, sharing and discovering trips. Flutter client an
 | `server/` | Python server |
 | `app/` | Flutter Android app |
 | `certs/` | TLS certificates. Private keys (`.key`) are never committed |
-| `docs/` | Project documents |
+| `docs/` | Project documents. `docs/authentication.md`: progress and explanations for the authentication feature |
 | `.vscode/` | VS Code settings and F5 run configurations |
 
 ## Activate the venv
