@@ -21,7 +21,8 @@ design, blue accent `#2563EB`.
 | 7 | TLS server + dispatcher + `main.py` | Done |
 | 8 | Validation + REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE | Done |
 | 9 | App setup: libraries, CA asset, config, theme | Done |
-| 10–14 | App: codec, API client, auth state, screens, nav bar | Next: 10 |
+| 10 | App: frame encoder/decoder (`ProtocolCodec`) | Done |
+| 11–14 | App: API client, auth state, screens, nav bar | Next: 11 |
 | 15 | End-to-end test on the emulator | |
 
 Run the server tests from `server/` (venv active): `pytest`.
@@ -148,3 +149,13 @@ Run the server tests from `server/` (venv active): `pytest`.
   laptop); a real phone uses `--dart-define=SERVER_HOST=...`.
 - **`theme.dart`:** light, white, blue `#2563EB`, gray outlined fields,
   full-width buttons. The demo counter app was replaced.
+
+## 10. Frame codec (app)
+
+- `ProtocolCodec` (design §3.6): `encodeJson` adds the 4-byte big-endian
+  length (bytes, not characters); `decode` turns TCP chunks into whole frames.
+- **TCP has no message borders:** a frame can come in pieces, or several in
+  one chunk. The decoder keeps a buffer and outputs only complete frames.
+- **Same 64 KiB limit as the server**, checked on the length before waiting
+  for the body, so a bad server can't make the app collect huge data.
+- A frame cut off when the connection closes is dropped.
