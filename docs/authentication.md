@@ -17,8 +17,8 @@ design, blue accent `#2563EB`.
 | 3 | Repositories + first tests | Done |
 | 4 | Error codes + reading frames | Done |
 | 5 | Parsing requests + building responses | Done |
-| 6 | TLS server + dispatcher + `main.py` | Next |
-| 7 | Password hashing + session manager | |
+| 6 | Password hashing + session manager | Done |
+| 7 | TLS server + dispatcher + `main.py` | Next |
 | 8 | Validation + REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE | |
 | 9–14 | App: setup, codec, API client, auth state, screens, nav bar | |
 | 15 | End-to-end test on the emulator | |
@@ -86,3 +86,17 @@ Run the server tests from `server/` (venv active): `pytest`.
 - `MessageBuilder.build_ok` / `build_error` make whole frames:
   `{version, request_id, status, data | error{code, name, message}}`.
   The length counts UTF-8 bytes, not characters.
+
+## 6. Passwords and sessions — `security/password_hasher.py`, `security/session_manager.py` (§3.3)
+- Steps 6 and 7 were swapped: the dispatcher's token check needs `SessionManager`.
+- **Argon2id** (`hash`, `verify`): slow and memory-heavy on purpose, so guessing
+  passwords from a stolen database is very expensive. A random salt per hash:
+  the same password gives different hashes. The salt and parameters are stored
+  inside the hash string (`$argon2id$...`).
+- Hashing takes CPU time, so async code will run it with `asyncio.to_thread`
+  (the server keeps serving other clients meanwhile).
+- **Token:** `secrets.token_urlsafe(32)` = 256 random bits, sent to the app once.
+  Only its **SHA-256** is stored. A fast hash is enough because a random token
+  can't be guessed, and with no salt the session can be found by its hash.
+- `validate_token`: unknown or revoked → **205**, expired (30 days) → **206**,
+  otherwise the `user_id`.
