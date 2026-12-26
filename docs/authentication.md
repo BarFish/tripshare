@@ -96,7 +96,11 @@ Run the server tests from `server/` (venv active): `pytest`.
 - Hashing takes CPU time, so async code will run it with `asyncio.to_thread`
   (the server keeps serving other clients meanwhile).
 - **Token:** `secrets.token_urlsafe(32)` = 256 random bits, sent to the app once.
-  Only its **SHA-256** is stored. A fast hash is enough because a random token
-  can't be guessed, and with no salt the session can be found by its hash.
+  Only its **SHA-256** is stored.
+- **Why the token hash has no salt (passwords do):** the server finds a
+  session by hashing the received token and searching for that hash. A random
+  salt would change the hash every time, so the search could never match. A
+  salt protects weak, human-chosen passwords from guessing lists; a token is
+  256 random bits, so there is nothing to guess.
 - `validate_token`: unknown or revoked → **205**, expired (30 days) → **206**,
   otherwise the `user_id`.
