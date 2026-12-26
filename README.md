@@ -56,7 +56,11 @@ alembic upgrade head
 
 ## How to run
 
-Server (from the `tripshare` folder):
+Needs the first-time setup above (certificates, database, `server\.env`, `alembic upgrade head`).
+
+### 1. Start the server
+
+From the `tripshare` folder:
 
 ```powershell
 server\.venv\Scripts\Activate.ps1
@@ -64,7 +68,19 @@ cd server
 python main.py
 ```
 
-App (second terminal, with an emulator or phone connected):
+It prints `API server listening on 127.0.0.1:8443 (TLS 1.3)`. Leave this terminal open; `Ctrl+C` stops the server.
+
+### 2. Start the emulator
+
+In a second terminal:
+
+```powershell
+flutter emulators --launch Medium_Phone
+```
+
+Or start it from Android Studio's Device Manager. Wait until the Android home screen shows.
+
+### 3. Run the app
 
 ```powershell
 cd app
@@ -72,7 +88,51 @@ flutter pub get
 flutter run
 ```
 
+The first build takes a few minutes. While it runs, press `r` in the terminal to reload after a code change, or `q` to quit.
+
 Or in VS Code: open Run and Debug, choose `Server`, `App` or `Server + App`, and press F5.
+
+### What you can do in the app
+
+- **Sign up:** username, email, password (8-128 characters, with a letter and a digit) and confirm password. After sign up you are logged in.
+- **Log in:** email and password.
+- **Tabs:** Home, Chat, Create, Search and Profile. All but Profile say "In development".
+- **Profile:** your name on top and **Log out**.
+- The app remembers the login: closing and reopening it keeps you logged in until you log out (the session lasts 30 days).
+
+### The address the app connects to
+
+The app connects to `10.0.2.2:8443`, which inside the emulator means the laptop's `127.0.0.1`. The server certificate is valid for `localhost`, `127.0.0.1` and `10.0.2.2`.
+
+For a real phone later (same Wi-Fi as the laptop):
+
+1. Add the laptop's IP to `[alt_names]` in `certs/openssl.cnf` and run `.\certs\make_certs.ps1` again.
+2. Set `HOST=0.0.0.0` in `server\.env`, so the server accepts connections from other devices.
+3. Run the app with the laptop's IP:
+
+```powershell
+flutter run --dart-define=SERVER_HOST=192.168.1.20
+```
+
+### Run the tests
+
+```powershell
+# Server (venv active, from the server folder). Uses the tripshare_test database.
+pytest
+
+# App (from the app folder)
+flutter analyze
+flutter test
+```
+
+### If something doesn't work
+
+| The app shows | Check |
+|---|---|
+| "Can't reach the server" | The server is running (step 1), and the app uses `10.0.2.2` on the emulator |
+| "Secure connection failed" | `app/assets/certs/ca.crt` is the same file as `certs/ca.crt`. After `make_certs.ps1` creates a new CA, copy it again |
+| "Internal server error" | PostgreSQL is running, `server\.env` has `DB_PASSWORD`, and `alembic upgrade head` was run. The server terminal shows the error |
+| (the server stops at start) | `certs/server.crt` and `certs/server.key` exist (made by `make_certs.ps1`) |
 
 ## Git: daily use
 

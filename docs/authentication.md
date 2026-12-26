@@ -26,7 +26,7 @@ design, blue accent `#2563EB`.
 | 12 | App: token storage + login state (`AuthController`) | Done |
 | 13 | App: Login, Register, splash + router | Done |
 | 14 | App: nav bar, "In development" pages, Profile | Done |
-| 15 | End-to-end test on the emulator | Next |
+| 15 | README "How to run" + end-to-end test on the emulator | README done; emulator check next |
 
 Run the server tests from `server/` (venv active): `pytest`.
 
@@ -215,3 +215,12 @@ Run the server tests from `server/` (venv active): `pytest`.
 - Home, Chat, Create and Search share one "In development" page.
 - **Profile:** the display name on top, and Log out. (In the design, Log
   out is in S14 Settings; it moves there when Settings is built.)
+
+## 15. End-to-end
+
+- `README.md` "How to run": server, emulator, app, a real phone later,
+  tests, and what to check when something fails.
+- Tests: 106 server + 87 app, all passing.
+- Emulator check: sign up → tabs → reopen (still logged in) → log out →
+  wrong password → duplicate email/username → server stopped. In psql:
+  `$argon2id$` hashes, 64-hex token hashes, `revoked` true after logout.
