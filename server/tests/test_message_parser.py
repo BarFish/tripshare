@@ -1,6 +1,7 @@
 """Tests for MessageParser.read_frame (design 4.2)."""
 
 import asyncio
+import json
 
 import pytest
 
@@ -87,3 +88,90 @@ def test_error_codes_match_design():
     assert ErrorCode.SESSION_EXPIRED == 206
     assert ErrorCode.IMAGE_SERVER_BUSY == 710
     assert len(ErrorCode) == 38
+
+
+# ---- parse_request (design 4.3) ----
+
+REQUEST_ID = "d83b2f61-7a0c-4e95-91d4-3c5e8b0a2f17"
+
+
+def body(**overrides) -> bytes:
+    """A valid LOGIN request body; overrides change or add fields."""
+    message = {
+        "version": 1,
+        "request_id": REQUEST_ID,
+        "action": "LOGIN",
+        "payload": {"email": "dana@example.com", "password": "secret123"},
+    }
+    message.update(overrides)
+    return json.dumps(message).encode("utf-8")
+
+
+def parse_error(raw: bytes) -> ApiError:
+    with pytest.raises(ApiError) as error:
+        MessageParser().parse_request(raw)
+    return error.value
+
+
+def test_valid_request_is_parsed():
+    request = MessageParser().parse_request(body(session_token="abc"))
+
+    assert request.action == "LOGIN"
+    assert request.request_id == REQUEST_ID
+    assert request.session_token == "abc"
+    assert request.payload["email"] == "dana@example.com"
+
+
+def test_session_token_is_optional():
+    assert MessageParser().parse_request(body()).session_token is None
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [b"", b"[1, 2]", b' {"version": 1}', b"{not json", b'{"a": "\xff"}'],
+    ids=["empty", "array", "space-first", "broken", "not-utf8"],
+)
+def test_not_json_object_is_101(raw):
+    error = parse_error(raw)
+    assert error.code == ErrorCode.INVALID_JSON
+    assert error.request_id is None  # message couldn't be read
+
+
+def test_other_version_is_105():
+    error = parse_error(body(version=2))
+    assert error.code == ErrorCode.UNSUPPORTED_VERSION
+    assert error.request_id == REQUEST_ID
+
+
+@pytest.mark.parametrize("field", ["version", "request_id", "action", "payload"])
+def test_missing_field_is_102(field):
+    message = json.loads(body())
+    del message[field]
+
+    error = parse_error(json.dumps(message).encode())
+    assert error.code == ErrorCode.INVALID_STRUCTURE
+    assert field in error.message
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"version": "1"},  # string, not int: strict mode
+        {"version": True},
+        {"action": 5},
+        {"payload": "text"},
+        {"session_token": 123},
+        {"request_id": "not-a-uuid"},
+        {"extra_field": 1},
+    ],
+    ids=["version-str", "version-bool", "action-int", "payload-str",
+         "token-int", "request-id-not-uuid", "unknown-field"],
+)
+def test_wrong_type_or_unknown_field_is_102(overrides):
+    assert parse_error(body(**overrides)).code == ErrorCode.INVALID_STRUCTURE
+
+
+def test_error_message_never_contains_field_values():
+    # A wrong-type payload field must not echo the password back.
+    error = parse_error(body(payload="secret123"))
+    assert "secret123" not in error.message

@@ -1,6 +1,7 @@
 """Error codes of the protocol (design 4.7) and the exception that carries them."""
 
 from enum import IntEnum, unique
+from typing import Optional
 
 
 # @unique: Python raises an error at import if two names share a number,
@@ -66,9 +67,16 @@ class ApiError(Exception):
     Code that finds a problem raises ApiError; the dispatcher (step 6) catches
     it and sends {"code", "name", "message"}. The message is shown to the
     client, so it must never contain internal details or secrets.
+
+    request_id is set only by parse_request, when the request was not
+    accepted but its request_id could still be read, so the client can
+    match the error to its request.
     """
 
-    def __init__(self, code: ErrorCode, message: str) -> None:
+    def __init__(
+        self, code: ErrorCode, message: str, request_id: Optional[str] = None
+    ) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
+        self.request_id = request_id
