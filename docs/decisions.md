@@ -27,6 +27,7 @@ If this file and the Design v3 PDF conflict, this file wins.
 
 ## Server classes
 - RateLimiter, IdempotencyStore and FileReconciler are part of the server (add to diagram 3.1).
+- The code uses the class names of design §3.2-3.6 (MessageParser, MessageBuilder, RequestDispatcher, repositories, ApiClient, ProtocolCodec, AuthController...).
 
 ## Limits
 - Login lock: 5 failures per email or 20 per IP in 15 minutes.
@@ -44,14 +45,15 @@ If this file and the Design v3 PDF conflict, this file wins.
 - New actions VERIFY_EMAIL and RESEND_CODE, and a Verify screen. The details are decided when this step starts.
 
 ## Build order
-- Step 1: REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE.
-  - Protection now: login lockout, register limit, dummy hash, message size limit.
-  - Protection later: token bucket, connection caps, timeouts, IdempotencyStore.
+- Step 1: REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE (done on branch `feature/authentication`).
+  - Protection now (essentials only): TLS 1.3, Argon2id, hashed session tokens, dummy hash, message size limit.
+  - Protection later: login lockout, register limit, token bucket, connection caps, timeouts, IdempotencyStore.
 - Step 2: email verification.
 - Forgot password: a possible extra after the core.
 
 ## Scope
-- Chat and Search tabs show "Coming soon".
+- Tabs that are not built yet show "In development" (now: Home, Chat, Create, Search).
+- Log out is on the Profile page for now; it moves to S14 Settings when Settings is built.
 - If behind schedule, simplify only visual polish.
 - Extras (search, then likes, then comments) start only after the core passes its tests, never after 7.3.2027.
 - Feature freeze: 28.2.2027.

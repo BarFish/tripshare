@@ -6,6 +6,12 @@ Reference: docs/ (Design v3). If code and design conflict, stop and ask me.
 - Every decision goes through me. Ask; never assume or add a library without approval.
 - I must be able to explain every line. Write small steps and explain them.
 - Plan first, then code. Small commits.
+- After each step, stop and wait for my questions and OK before the next one.
+- Each feature has a short progress doc in docs/ (e.g. docs/authentication.md):
+  a progress table and a few bullets per step (key idea + security point).
+  Update it in the same commit as the step. Keep it short.
+- Each feature is built on its own branch (feature/...). Merge into main only
+  when I say so.
 
 ## Fixed rules
 - TCP sockets with TLS 1.3 only. No HTTP or WebSocket to our server.

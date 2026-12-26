@@ -26,7 +26,7 @@ design, blue accent `#2563EB`.
 | 12 | App: token storage + login state (`AuthController`) | Done |
 | 13 | App: Login, Register, splash + router | Done |
 | 14 | App: nav bar, "In development" pages, Profile | Done |
-| 15 | README "How to run" + end-to-end test on the emulator | README done; emulator check next |
+| 15 | README "How to run" + end-to-end test on the emulator | Done |
 
 Run the server tests from `server/` (venv active): `pytest`.
 

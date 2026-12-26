@@ -11,29 +11,62 @@ An Android app for documenting, sharing and discovering trips. Flutter client an
 | `docs/` | Project documents. `docs/authentication.md`: progress and explanations for the authentication feature |
 | `.vscode/` | VS Code settings and F5 run configurations |
 
-## Activate the venv
+## Set up on a new computer
 
-From the `tripshare` folder, in PowerShell:
+Git holds the code, the docs and the public certificates. These are **not** in Git and must be set up on each computer: the private keys (`certs/ca.key`, `certs/server.key`), `server\.env` (the database password), the Python venv and the databases.
+
+### 1. Install the tools
+
+| Tool | Version used | Notes |
+|---|---|---|
+| Git | any | |
+| Python | 3.11 | Tick "Add python.exe to PATH" |
+| PostgreSQL | 19 | Remember the `postgres` password you choose. `psql` is in `C:\Program Files\PostgreSQL\19\bin` |
+| Flutter | 3.41.9 (Dart 3.11.5) | The app's library versions are chosen for this version. Check with `flutter --version` |
+| Android Studio | any | Installs the Android SDK. Create an emulator in Device Manager, then run `flutter doctor` until Android shows no errors |
+| OpenSSL | any | Only to create certificates (step 3, option B). Must be on the PATH: `openssl version` should work in PowerShell. Git for Windows has one in `C:\Program Files\Git\usr\bin` |
+| VS Code | any | Extensions: Python, Flutter |
+
+### 2. Clone the repo and open the branch you work on
 
 ```powershell
-server\.venv\Scripts\Activate.ps1
+git clone https://github.com/BarFish/tripshare.git
+cd tripshare
+git switch feature/authentication    # a clone starts on main
 ```
 
-## First-time setup
+### 3. Certificates
 
-1. Install the server libraries (venv active):
+**Option A (recommended): copy the keys from the old computer.** Copy `certs\ca.key` and `certs\server.key` from the old computer into `certs\` on the new one, with a USB drive or private storage. **Never through Git or GitHub.** (`ca.key` is protected by the CA passphrase.) Nothing else changes: the certificates in Git match these keys.
 
-```powershell
-pip install -r server\requirements.txt
-```
-
-2. Create the CA and server certificate. OpenSSL asks for the CA passphrase:
+**Option B: no access to the old computer.** Create a new CA and server certificate. OpenSSL asks you to choose a CA passphrase:
 
 ```powershell
 .\certs\make_certs.ps1
+Copy-Item certs\ca.crt app\assets\certs\ca.crt   # the app must trust the new CA
 ```
 
-3. Create the database role and databases (PostgreSQL 19), in `psql` as `postgres`:
+Then commit `certs/ca.crt`, `certs/server.crt` and `app/assets/certs/ca.crt`. The other computer then needs the new `ca.key` and `server.key` (option A), or the app there won't trust its server.
+
+The server certificate is valid for 1 year. To renew it, run `.\certs\make_certs.ps1` on one computer (it keeps the CA), commit `certs/server.crt`, and copy the new `certs/server.key` to the other computer.
+
+### 4. Python venv and server libraries
+
+From the `tripshare` folder:
+
+```powershell
+py -3.11 -m venv server\.venv
+server\.venv\Scripts\Activate.ps1
+pip install -r server\requirements.txt
+```
+
+If PowerShell refuses to run `Activate.ps1`, run this once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+Activate the venv (the second line) in every new terminal before running the server or `pytest`.
+
+### 5. Database
+
+In `psql` as `postgres` (`& "C:\Program Files\PostgreSQL\19\bin\psql.exe" -U postgres`):
 
 ```sql
 CREATE ROLE tripshare LOGIN PASSWORD 'choose-a-password';
@@ -42,21 +75,45 @@ CREATE DATABASE tripshare_test OWNER tripshare;
 REVOKE CONNECT ON DATABASE postgres FROM PUBLIC;
 ```
 
-4. Copy `server\.env.example` to `server\.env` and set `DB_PASSWORD`. Then check the connection from the `server` folder:
+Copy `server\.env.example` to `server\.env` and set `DB_PASSWORD` to the password above. Then, from the `server` folder (venv active):
 
 ```powershell
-python -m scripts.check_db
+python -m scripts.check_db    # checks the connection
+alembic upgrade head          # creates the tables (runs every migration not applied yet)
 ```
 
-5. Create the tables (Alembic runs every migration that is not applied yet), from the `server` folder:
+The new database starts empty: accounts made on the other computer are not copied.
+
+### 6. App libraries
 
 ```powershell
-alembic upgrade head
+cd app
+flutter pub get
 ```
+
+### 7. Check that everything works
+
+```powershell
+# Server (venv active, from the server folder)
+pytest
+
+# App (from the app folder)
+flutter analyze
+flutter test
+```
+
+All tests should pass. Then follow **How to run** below.
+
+### 8. Continue building
+
+- `CLAUDE.md`: how we work and the fixed rules. Claude Code reads it automatically.
+- `docs/decisions.md`: decisions added to the design (wins over the PDF).
+- `docs/authentication.md`: what is built so far, with short explanations.
+- Work on a feature branch (see **Git: branches**). `git pull` before you start, `git push` when you stop, so both computers stay in step.
 
 ## How to run
 
-Needs the first-time setup above (certificates, database, `server\.env`, `alembic upgrade head`).
+Needs the setup above (certificates, venv, database, `server\.env`, `alembic upgrade head`).
 
 ### 1. Start the server
 
@@ -75,7 +132,8 @@ It prints `API server listening on 127.0.0.1:8443 (TLS 1.3)`. Leave this termina
 In a second terminal:
 
 ```powershell
-flutter emulators --launch Medium_Phone
+flutter emulators                         # lists the emulators and their ids
+flutter emulators --launch Medium_Phone   # the id from the list
 ```
 
 Or start it from Android Studio's Device Manager. Wait until the Android home screen shows.
