@@ -26,8 +26,8 @@ Email verification comes next, as a separate feature (see `docs/decisions.md`).
 | 1 | `data/db.py` + `data/models.py` (User, UserSession) | Done |
 | 2 | Alembic setup + first migration (tables created) | Done |
 | 3 | Repositories (database queries), first tests | Done |
-| 4 | `protocol/errors.py` + `protocol/framing.py` | Next |
-| 5 | `protocol/messages.py` (parse requests, build responses) | |
+| 4 | `protocol/errors.py` + `MessageParser.read_frame` | Done |
+| 5 | `MessageParser.parse_request` + `MessageBuilder` (build responses) | Next |
 | 6 | TLS server + dispatcher + `main.py` | |
 | 7 | Password hashing (Argon2id) + session manager | |
 | 8 | Validation + auth and user services (REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE) | |
@@ -289,3 +289,70 @@ The token can't be used again, and the record stays for auditing.
 | unknown hash | returns `None` |
 | revoke | `revoked` is really `true` in the database |
 | delete user | `ON DELETE CASCADE` deletes their sessions |
+
+---
+
+## Step 4: Error codes and reading frames
+
+Files: `server/protocol/errors.py`, `server/protocol/message_parser.py`,
+`server/tests/test_message_parser.py`. Design §3.2, §4.2, §4.7.
+
+### What was done
+
+- `ErrorCode`: all 38 error codes of §4.7, with the same names and numbers.
+- `ApiError(code, message)`: the exception that carries an error to the client.
+- `MessageParser` (the class from §3.2) with `max_json_size = 65536` and
+  `read_frame(reader)`.
+- 8 tests; all 19 server tests pass.
+- Decision: the code follows the class structure of §3.2 (`MessageParser`,
+  later `MessageBuilder`) instead of the plan's plain functions.
+
+### Explanations
+
+**Why frames are needed.** TCP is a stream of bytes, not of messages. One
+`send` from the app can arrive as several pieces, and two messages can arrive
+in one piece. So every message is sent as a frame (§4.2): 4 bytes with the
+body length (unsigned, big-endian), then the body (UTF-8 JSON). The reader
+first reads the length, then exactly that many bytes, and gets back exactly
+one message.
+
+**`readexactly(n)`.** Waits until exactly `n` bytes have arrived, however many
+pieces they come in. That is what puts a split frame back together (§4.2 says
+to use it on the API connection).
+
+**Size check before reading (security).** The length is checked against
+65,536 bytes *before* the body is read. Without this, a client could send a
+length of 4 GB and make the server wait for, and keep in memory, a huge
+message (memory exhaustion, a denial-of-service). Too big →
+`MESSAGE_TOO_LARGE` (104), and the server closes the connection: after a bad
+length it can't know where the next frame starts (§4.2).
+
+**Disconnects.** If the client closes the connection, `readexactly` raises
+`IncompleteReadError`. `read_frame` returns `None`, which tells the server
+(step 6) to stop serving that client. This covers both a clean close between
+frames and a close in the middle of a frame.
+
+**Return type.** §3.2 writes `read_frame -> Frame`. On the API connection a
+frame is always JSON, so `read_frame` returns the body bytes; the JSON check
+(must start with `{`, 101) is in `parse_request` (step 5).
+
+**`ErrorCode` is an `IntEnum` with `@unique`.** Each error has a name and a
+number, and `ErrorCode.EMAIL_EXISTS == 202`. `@unique` makes Python refuse to
+start if two names share a number, so a typo can't merge two errors.
+
+**`ApiError`.** Any code that finds a problem raises
+`ApiError(ErrorCode.EMAIL_EXISTS, "Email is already registered")`. The
+dispatcher (step 6) catches it and sends `{"code", "name", "message"}`. The
+message goes to the client, so it never contains internal details.
+
+**What the tests prove.**
+
+| Test | Proves |
+|---|---|
+| one whole frame | the body is returned without the length prefix |
+| split into 3 pieces (prefix cut in half) | a split frame is put back together |
+| two frames in one piece | each read returns exactly one message |
+| exactly 65,536 bytes | the limit itself is allowed |
+| 65,537 with no body sent | 104 is raised *before* reading the body (otherwise the test would time out) |
+| closed connection / closed mid-frame | `None`, no crash |
+| error codes | spot checks against §4.7 and the count (38) |
