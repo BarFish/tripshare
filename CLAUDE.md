@@ -12,6 +12,8 @@ Reference: docs/ (Design v3). If code and design conflict, stop and ask me.
   Update it in the same commit as the step. Keep it short.
 - Each feature is built on its own branch (feature/...). Merge into main only
   when I say so.
+- No fixed plan for all features. When a feature is done, I choose the next
+  one and we plan only that one together.
 
 ## Fixed rules
 - TCP sockets with TLS 1.3 only. No HTTP or WebSocket to our server.

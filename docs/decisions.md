@@ -45,11 +45,12 @@ If this file and the Design v3 PDF conflict, this file wins.
 - New actions VERIFY_EMAIL and RESEND_CODE, and a Verify screen. The details are decided when this step starts.
 
 ## Build order
-- Step 1: REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE (done on branch `feature/authentication`).
+There is no fixed plan for all features: when one is done, the next is chosen and planned.
+- Feature 1: REGISTER, LOGIN, LOGOUT, GET_MY_PROFILE (done, merged into `main`).
   - Protection now (essentials only): TLS 1.3, Argon2id, hashed session tokens, dummy hash, message size limit.
   - Protection later: login lockout, register limit, token bucket, connection caps, timeouts, IdempotencyStore.
-- Step 2: email verification.
-- Forgot password: a possible extra after the core.
+- Feature 2: app design + My Profile (branch `feature/design-and-profile`, progress in `docs/profile.md`).
+- Possible later features: email verification (above), forgot password.
 
 ## Scope
 - Tabs that are not built yet show "In development" (now: Home, Chat, Create, Search).
