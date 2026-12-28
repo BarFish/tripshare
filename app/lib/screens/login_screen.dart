@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../controllers/auth_controller.dart';
 import '../validation.dart';
@@ -8,6 +9,7 @@ import 'auth_form.dart';
 import 'form_errors.dart';
 
 /// S1 Login (design §5.1): email, password, Log in, link to sign up.
+/// The look follows login_1.png.
 /// Every login error is one general message (design §5.4).
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -51,22 +53,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthFormLayout(
-      title: 'Log in to your account',
+      title: 'Log in',
+      subtitle: 'Welcome back! Log in to continue your adventure.',
       children: [
         Form(
           key: _form,
           child: Column(
             children: [
-              TextFormField(
+              LabeledField(
+                label: 'Email',
+                hint: 'name@example.com',
+                icon: PhosphorIconsRegular.envelopeSimple,
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
-                autocorrect: false,
-                textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
                 validator: notEmpty('Enter your email'),
-                decoration: const InputDecoration(labelText: 'Email'),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               PasswordField(
                 controller: _password,
                 label: 'Password',
@@ -78,10 +81,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         FormErrorText(_error),
         SubmitButton(label: 'Log in', busy: _busy, onPressed: _submit),
-        const SizedBox(height: 8),
-        TextButton(
+        const SizedBox(height: 16),
+        AuthSwitchLink(
+          question: "Don't have an account?",
+          action: 'Sign up',
           onPressed: _busy ? null : () => context.go('/register'),
-          child: const Text('No account? Sign up'),
         ),
       ],
     );

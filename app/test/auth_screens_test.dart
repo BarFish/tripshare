@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:tripshare/screens/auth_form.dart';
 
 import 'fakes.dart';
 
-Finder field(String label) => find.widgetWithText(TextFormField, label);
+/// The text field under the label [label] (the label is above the field).
+Finder field(String label) => find.descendant(
+  of: find.widgetWithText(LabeledField, label),
+  matching: find.byType(TextFormField),
+);
 
 Future<void> tapButton(WidgetTester tester, String label) async {
   final button = find.widgetWithText(FilledButton, label);
@@ -17,11 +23,18 @@ Json registerOk(Json _) => {'user_id': userJson['user_id']};
 /// After login the app opens the Home tab.
 final onHome = find.widgetWithText(AppBar, 'Home');
 
+/// The page is Login / Register: its main button is there.
+final onLogin = find.widgetWithText(FilledButton, 'Log in');
+final onRegister = find.widgetWithText(FilledButton, 'Sign up');
+
+/// The blue link under the button.
+Finder link(String action) => find.widgetWithText(TextButton, action);
+
 void main() {
   group('Login', () {
     testWidgets('no saved token: the app opens on Login', (tester) async {
       await pumpApp(tester, {});
-      expect(find.text('Log in to your account'), findsOneWidget);
+      expect(onLogin, findsOneWidget);
     });
 
     testWidgets('empty fields: messages, nothing sent', (tester) async {
@@ -42,7 +55,7 @@ void main() {
       await tapButton(tester, 'Log in');
 
       expect(find.text('Wrong email or password'), findsOneWidget);
-      expect(find.text('Log in to your account'), findsOneWidget);
+      expect(onLogin, findsOneWidget);
     });
 
     testWidgets('no server: a connection message', (tester) async {
@@ -74,16 +87,33 @@ void main() {
       );
 
       expect(password().obscureText, isTrue);
+      expect(find.byIcon(PhosphorIconsRegular.eyeSlash), findsOneWidget);
       await tester.tap(find.byTooltip('Show password'));
       await tester.pump();
       expect(password().obscureText, isFalse);
+      expect(find.byIcon(PhosphorIconsRegular.eye), findsOneWidget);
+    });
+
+    testWidgets('labels above the fields, an icon inside each', (tester) async {
+      await pumpApp(tester, {});
+      Finder iconIn(String label, IconData icon) =>
+          find.descendant(of: field(label), matching: find.byIcon(icon));
+
+      expect(iconIn('Email', PhosphorIconsRegular.envelopeSimple), findsOne);
+      expect(iconIn('Password', PhosphorIconsRegular.lockSimple), findsOne);
+      // The label is a Text above the field, not inside it.
+      final label = tester.getRect(find.text('Email'));
+      expect(
+        label.bottom,
+        lessThanOrEqualTo(tester.getRect(field('Email')).top),
+      );
     });
 
     testWidgets('"Sign up" link opens Register', (tester) async {
       await pumpApp(tester, {});
-      await tester.tap(find.text('No account? Sign up'));
+      await tester.tap(link('Sign up'));
       await tester.pumpAndSettle();
-      expect(find.text('Create your account'), findsOneWidget);
+      expect(onRegister, findsOneWidget);
     });
   });
 
@@ -93,7 +123,7 @@ void main() {
       Map<String, Json Function(Json)> handlers,
     ) async {
       final api = await pumpApp(tester, handlers);
-      await tester.tap(find.text('No account? Sign up'));
+      await tester.tap(link('Sign up'));
       await tester.pumpAndSettle();
       return api;
     }
@@ -165,6 +195,20 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('the back button and "Log in" return to Login', (tester) async {
+      await openRegister(tester, {});
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(onLogin, findsOneWidget);
+
+      await tester.tap(link('Sign up'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(link('Log in'));
+      await tester.tap(link('Log in'));
+      await tester.pumpAndSettle();
+      expect(onLogin, findsOneWidget);
     });
 
     testWidgets('success: registered, logged in, home', (tester) async {

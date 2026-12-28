@@ -19,7 +19,7 @@ Login and Register keep exactly the same fields; only the look changes.
 |---|---|---|
 | 0 | Branch, inspiration images, this doc | Done |
 | 1 | Design base: font, icons, theme, logo, splash | Done |
-| 2 | Login + Register restyle | |
+| 2 | Login + Register restyle | Done |
 | 3 | Welcome page + routes | |
 | 4 | Floating nav bar + avatar | |
 | 5 | Server: GET_MY_PROFILE counts + UPDATE_PROFILE | |
@@ -54,3 +54,12 @@ Login and Register keep exactly the same fields; only the look changes.
 - **`PaleBackground`:** a top-to-bottom pale blue gradient behind the logged-out pages.
 - **`TripShareLogo`:** a blue square with an airplane, plus the name. It scales with `size`, and a `FittedBox` shrinks it on a narrow screen instead of overflowing.
 - **Splash:** the logo on the pale background. Same behavior as before (spinner, or "Can't reach the server" + Retry).
+
+## 2. Login + Register restyle
+- The login_1 layout: pale background, round back button, title on the left with a gray line.
+- **`LabeledField`:** the label above the field, an icon inside it, a gray hint.
+  - The hints are different from the error messages ("name@example.com", not "Enter your email"), so the two never look alike.
+- **`PasswordField`:** a lock icon, dots as the hint, and a Phosphor eye to show/hide.
+  - **Security:** no keyboard suggestions in password fields, so the keyboard doesn't learn passwords.
+- **The same fields, rules and error handling as before.** Only the look changed.
+- Register's back button goes to Login for now; step 3 points both back buttons to Welcome.

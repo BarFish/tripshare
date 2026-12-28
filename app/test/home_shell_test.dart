@@ -56,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.calls.last.action, 'LOGOUT');
-    expect(find.text('Log in to your account'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Log in'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
 }

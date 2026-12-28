@@ -25,7 +25,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('TripShare'), findsOneWidget);
+    // Logged out: the first page is Login.
+    expect(find.widgetWithText(FilledButton, 'Log in'), findsOneWidget);
 
     final theme = tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!;
     expect(theme.colorScheme.primary, AppColors.blue);
