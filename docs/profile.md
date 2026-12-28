@@ -6,7 +6,10 @@ Branch `feature/design-and-profile`.
 - Blue `#1E7BFF` on a pale blue background, the Outfit font, Phosphor icons, pill buttons and fields.
 - A Welcome page for logged-out users.
 - A floating nav bar.
-- An Instagram-style My Profile (design S8): Edit Profile (S10), Settings (S14), and visited countries as flag circles.
+- An Instagram-style My Profile (design S8) with:
+  - Map | Trips | Drafts tabs. The Map is a dark world map where the countries of published trips glow.
+  - Edit Profile (S10).
+  - Settings and activity (S14, with Saved).
 
 Login and Register keep exactly the same fields; only the look changes.
 
@@ -15,19 +18,19 @@ Login and Register keep exactly the same fields; only the look changes.
 | Step | What | Status |
 |---|---|---|
 | 0 | Branch, inspiration images, this doc | Done |
-| 1 | Design base: font, icons, theme, logo, splash | |
+| 1 | Design base: font, icons, theme, logo, splash | Done |
 | 2 | Login + Register restyle | |
 | 3 | Welcome page + routes | |
 | 4 | Floating nav bar + avatar | |
-| 5 | Server: Countries + UserCountries tables | |
-| 6 | Server: GET_MY_PROFILE counts + UPDATE_PROFILE | |
-| 7 | Server: countries actions | |
-| 8 | Server: CHANGE_PASSWORD + DELETE_ACCOUNT | |
-| 9 | App: Profile and Country models + ProfileController | |
-| 10 | App: My Profile screen | |
-| 11 | App: Edit Profile screen | |
-| 12 | App: Settings (private, password, delete, about, log out) | |
-| 13 | App: flags, countries row, country picker | |
+| 5 | Server: GET_MY_PROFILE counts + UPDATE_PROFILE | |
+| 6 | Server: CHANGE_PASSWORD + DELETE_ACCOUNT | |
+| 7 | App: Profile model + ProfileController | |
+| 8 | App: world map data (Natural Earth, Equal Earth) | |
+| 9 | App: map drawing (glow, zoom, names) | |
+| 10 | App: My Profile screen (Map, Trips, Drafts) | |
+| 11 | App: full-page map with stats | |
+| 12 | App: Edit Profile | |
+| 13 | App: Settings and activity (Saved, private, password, delete, about, log out) | |
 | 14 | End-to-end on the emulator + README | |
 
 ---
@@ -35,3 +38,19 @@ Login and Register keep exactly the same fields; only the look changes.
 ## 0. Setup
 - New branch from `main`; merged only when you say so.
 - `docs/design_inspiration/`: the 6 reference images, now in Git, so they reach every computer.
+
+## 1. Design base
+- **Outfit font:** 4 TTF files in `app/assets/fonts/` (400, 500, 600, 700), registered in `pubspec.yaml`.
+  - Bundled in the app, so no font is downloaded at runtime.
+  - SIL Open Font License (`OFL.txt` next to the files).
+- **Phosphor icons:** `phosphor_flutter` 2.1.0, pinned (MIT, needs only Flutter).
+  - They are ordinary `IconData` constants (e.g. `PhosphorIconsFill.airplaneTilt`).
+  - A release build keeps only the icons the app uses.
+- **`theme.dart`:**
+  - `AppColors`: one place for every color.
+  - Fields and buttons are pills.
+  - The icon in a field turns blue while you type.
+  - Red is used only for errors.
+- **`PaleBackground`:** a top-to-bottom pale blue gradient behind the logged-out pages.
+- **`TripShareLogo`:** a blue square with an airplane, plus the name. It scales with `size`, and a `FittedBox` shrinks it on a narrow screen instead of overflowing.
+- **Splash:** the logo on the pale background. Same behavior as before (spinner, or "Can't reach the server" + Retry).

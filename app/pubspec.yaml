@@ -38,6 +38,7 @@ dependencies:
   go_router: 17.5.0
   flutter_secure_storage: 11.2.0
   uuid: 4.7.0
+  phosphor_flutter: 2.1.0
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +65,20 @@ flutter:
   # Our own CA certificate (public, no key). The app trusts only this CA.
   assets:
     - assets/certs/ca.crt
+
+  # The Outfit font (SIL Open Font License, see assets/fonts/OFL.txt).
+  # One file per weight; Flutter picks the file that matches fontWeight.
+  fonts:
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Outfit-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Outfit-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Outfit-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:
