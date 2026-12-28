@@ -21,7 +21,7 @@ Login and Register keep exactly the same fields; only the look changes.
 | 1 | Design base: font, icons, theme, logo, splash | Done |
 | 2 | Login + Register restyle | Done |
 | 3 | Welcome page + routes | Done (placeholder tiles until the photos come) |
-| 4 | Floating nav bar + avatar | |
+| 4 | Floating nav bar + avatar | Done |
 | 5 | Server: GET_MY_PROFILE counts + UPDATE_PROFILE | |
 | 6 | Server: CHANGE_PASSWORD + DELETE_ACCOUNT | |
 | 7 | App: Profile model + ProfileController | |
@@ -72,3 +72,13 @@ Login and Register keep exactly the same fields; only the look changes.
   - Opening Login puts it *on top of* Welcome, so the round back button and Android's back gesture both return to Welcome.
   - `redirectFor`: logged out → only these 3 pages; logged in → never back to them.
   - **Security:** the redirect is still the only gate; a logged-out user can't reach a tab by typing its address.
+
+## 4. Floating nav bar + avatar
+- **`FloatingNavBar`:** a dark navy pill with Home, Chat, Search and Profile, plus a separate round blue **+** for Create.
+  - The open tab is a white pill with a filled icon and its name; the others are icons only.
+  - On a very narrow phone the open tab shows only its icon, so nothing overflows.
+  - `extendBody: true`: the page goes on under the bar, and each page's `SafeArea` keeps its content above it.
+- **`Avatar`:** a blue circle with the first letter of the name (on the Profile tab). Photos replace it in their own feature.
+  - `characters` takes the first *visible* letter, so an emoji or an accented letter isn't cut in half.
+- **In development page:** a pale blue circle with a hammer, "In development", and a gray line.
+- Same routes and tab logic as before: each tab keeps its page; tapping the open tab again returns to its first page.

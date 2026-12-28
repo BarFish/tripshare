@@ -132,18 +132,5 @@ ThemeData buildAppTheme() {
         ),
       ),
     ),
-    // The current bottom bar until step 4 replaces it with the floating one.
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
-      indicatorColor: AppColors.blue.withValues(alpha: 0.12),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (states) => IconThemeData(
-          color: states.contains(WidgetState.selected)
-              ? AppColors.blue
-              : AppColors.gray,
-        ),
-      ),
-    ),
   );
 }
