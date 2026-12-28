@@ -49,14 +49,14 @@ void main() {
     expect(find.widgetWithText(OutlinedButton, 'Log out'), findsOneWidget);
   });
 
-  testWidgets('Log out: LOGOUT sent, back to Login', (tester) async {
+  testWidgets('Log out: LOGOUT sent, back to Welcome', (tester) async {
     final api = await pumpLoggedIn(tester);
     await openTab(tester, 'Profile');
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
 
     expect(api.calls.last.action, 'LOGOUT');
-    expect(find.widgetWithText(FilledButton, 'Log in'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Get started'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
 }

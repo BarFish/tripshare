@@ -6,14 +6,14 @@ import '../widgets/pale_background.dart';
 import '../widgets/round_back_button.dart';
 
 /// The shared layout of Login and Register (login_1.png): the pale
-/// background, a round back button, a title on the left with a gray line
+/// background, a round back button to Welcome, a title on the left with a gray line
 /// under it, then the form. At most 400 wide; it scrolls when the keyboard
 /// takes space.
 class AuthFormLayout extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  /// What the back button does; no back button when null.
+  /// What the back button does; null disables it (while sending).
   final VoidCallback? onBack;
   final List<Widget> children;
 
@@ -21,14 +21,13 @@ class AuthFormLayout extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
+    required this.onBack,
     required this.children,
-    this.onBack,
   });
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final back = onBack;
 
     return Scaffold(
       body: PaleBackground(
@@ -42,14 +41,11 @@ class AuthFormLayout extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (back != null) ...[
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: RoundBackButton(onPressed: back),
-                      ),
-                      const SizedBox(height: 24),
-                    ] else
-                      const SizedBox(height: 68), // same top as with a button
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: RoundBackButton(onPressed: onBack),
+                    ),
+                    const SizedBox(height: 24),
                     Text(title, style: text.headlineMedium),
                     const SizedBox(height: 6),
                     Text(

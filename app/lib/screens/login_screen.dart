@@ -55,6 +55,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return AuthFormLayout(
       title: 'Log in',
       subtitle: 'Welcome back! Log in to continue your adventure.',
+      onBack: _busy ? null : () => context.go('/welcome'),
       children: [
         Form(
           key: _form,
@@ -85,7 +86,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         AuthSwitchLink(
           question: "Don't have an account?",
           action: 'Sign up',
-          onPressed: _busy ? null : () => context.go('/register'),
+          onPressed: _busy ? null : () => context.go('/welcome/register'),
         ),
       ],
     );

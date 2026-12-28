@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import 'package:tripshare/screens/welcome_screen.dart';
 import 'package:tripshare/theme.dart';
 import 'package:tripshare/widgets/logo.dart';
 import 'package:tripshare/widgets/pale_background.dart';
@@ -77,5 +78,44 @@ void main() {
       theme.filledButtonTheme.style!.minimumSize!.resolve({}),
       const Size.fromHeight(52),
     );
+  });
+
+  group('Welcome layout', () {
+    Future<void> showWelcome(WidgetTester tester, Size screen) async {
+      tester.view.physicalSize = screen;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(theme: buildAppTheme(), home: const WelcomeScreen()),
+      );
+    }
+
+    testWidgets('a phone screen: 6 tiles, the middle column cut at the top', (
+      tester,
+    ) async {
+      await showWelcome(tester, const Size(412, 915));
+
+      final grid = find.byType(WelcomePhotoGrid);
+      final tiles = find.descendant(
+        of: grid,
+        matching: find.byType(Positioned),
+      );
+      expect(tiles, findsNWidgets(6));
+      // The middle column starts above the grid (cut by the edge).
+      final gridTop = tester.getRect(grid).top;
+      final tops = [
+        for (var i = 0; i < 6; i++) tester.getRect(tiles.at(i)).top,
+      ];
+      expect(tops.where((top) => top < gridTop), hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a short screen: no photos, no overflow', (tester) async {
+      await showWelcome(tester, const Size(900, 400));
+
+      expect(find.byType(WelcomePhotoGrid), findsNothing);
+      expect(find.text('Get started'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

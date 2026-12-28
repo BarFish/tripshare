@@ -25,8 +25,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Logged out: the first page is Login.
-    expect(find.widgetWithText(FilledButton, 'Log in'), findsOneWidget);
+    // Logged out: the first page is Welcome.
+    expect(find.widgetWithText(FilledButton, 'Get started'), findsOneWidget);
 
     final theme = tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!;
     expect(theme.colorScheme.primary, AppColors.blue);

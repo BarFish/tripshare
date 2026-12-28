@@ -27,18 +27,48 @@ final onHome = find.widgetWithText(AppBar, 'Home');
 final onLogin = find.widgetWithText(FilledButton, 'Log in');
 final onRegister = find.widgetWithText(FilledButton, 'Sign up');
 
+/// Logged out, the app opens on Welcome.
+final onWelcome = find.widgetWithText(FilledButton, 'Get started');
+
 /// The blue link under the button.
 Finder link(String action) => find.widgetWithText(TextButton, action);
 
+/// Starts logged out and opens Login from Welcome.
+Future<FakeApiClient> openLogin(
+  WidgetTester tester,
+  Map<String, Json Function(Json)> handlers,
+) async {
+  final api = await pumpApp(tester, handlers);
+  await tester.tap(link('Log in'));
+  await tester.pumpAndSettle();
+  return api;
+}
+
 void main() {
-  group('Login', () {
-    testWidgets('no saved token: the app opens on Login', (tester) async {
+  group('Welcome', () {
+    testWidgets('no saved token: the app opens on Welcome', (tester) async {
       await pumpApp(tester, {});
-      expect(onLogin, findsOneWidget);
+      expect(onWelcome, findsOneWidget);
+      expect(find.text('Share every trip\nwith your friends'), findsOneWidget);
     });
 
+    testWidgets('"Get started" opens Register', (tester) async {
+      await pumpApp(tester, {});
+      await tapButton(tester, 'Get started');
+      expect(onRegister, findsOneWidget);
+    });
+
+    testWidgets('"Log in" opens Login', (tester) async {
+      await pumpApp(tester, {});
+      await tester.tap(link('Log in'));
+      await tester.pumpAndSettle();
+      expect(onLogin, findsOneWidget);
+    });
+  });
+
+  group('Login', () {
     testWidgets('empty fields: messages, nothing sent', (tester) async {
-      final api = await pumpApp(tester, {});
+      final api = await openLogin(tester, {});
       await tapButton(tester, 'Log in');
 
       expect(find.text('Enter your email'), findsOneWidget);
@@ -47,7 +77,7 @@ void main() {
     });
 
     testWidgets('201: one general message', (tester) async {
-      await pumpApp(tester, {
+      await openLogin(tester, {
         'LOGIN': (_) => apiError(201, 'INVALID_CREDENTIALS'),
       });
       await tester.enterText(field('Email'), 'dana@example.com');
@@ -59,7 +89,7 @@ void main() {
     });
 
     testWidgets('no server: a connection message', (tester) async {
-      await pumpApp(tester, {'LOGIN': (_) => offline()});
+      await openLogin(tester, {'LOGIN': (_) => offline()});
       await tester.enterText(field('Email'), 'dana@example.com');
       await tester.enterText(field('Password'), 'secret123');
       await tapButton(tester, 'Log in');
@@ -68,7 +98,7 @@ void main() {
     });
 
     testWidgets('success opens home; the email is trimmed', (tester) async {
-      final api = await pumpApp(tester, {'LOGIN': loginOk});
+      final api = await openLogin(tester, {'LOGIN': loginOk});
       await tester.enterText(field('Email'), ' dana@example.com ');
       await tester.enterText(field('Password'), 'secret123');
       await tapButton(tester, 'Log in');
@@ -78,7 +108,7 @@ void main() {
     });
 
     testWidgets('the eye button shows the password', (tester) async {
-      await pumpApp(tester, {});
+      await openLogin(tester, {});
       EditableText password() => tester.widget<EditableText>(
         find.descendant(
           of: field('Password'),
@@ -95,7 +125,7 @@ void main() {
     });
 
     testWidgets('labels above the fields, an icon inside each', (tester) async {
-      await pumpApp(tester, {});
+      await openLogin(tester, {});
       Finder iconIn(String label, IconData icon) =>
           find.descendant(of: field(label), matching: find.byIcon(icon));
 
@@ -109,8 +139,25 @@ void main() {
       );
     });
 
+    testWidgets('the back button returns to Welcome', (tester) async {
+      await openLogin(tester, {});
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(onWelcome, findsOneWidget);
+    });
+
+    testWidgets("Android's back gesture also returns to Welcome", (
+      tester,
+    ) async {
+      await openLogin(tester, {});
+      // What the system back button / gesture sends to the app.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(onWelcome, findsOneWidget);
+    });
+
     testWidgets('"Sign up" link opens Register', (tester) async {
-      await pumpApp(tester, {});
+      await openLogin(tester, {});
       await tester.tap(link('Sign up'));
       await tester.pumpAndSettle();
       expect(onRegister, findsOneWidget);
@@ -123,8 +170,7 @@ void main() {
       Map<String, Json Function(Json)> handlers,
     ) async {
       final api = await pumpApp(tester, handlers);
-      await tester.tap(link('Sign up'));
-      await tester.pumpAndSettle();
+      await tapButton(tester, 'Get started');
       return api;
     }
 
@@ -197,14 +243,15 @@ void main() {
       );
     });
 
-    testWidgets('the back button and "Log in" return to Login', (tester) async {
+    testWidgets('the back button returns to Welcome', (tester) async {
       await openRegister(tester, {});
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(onLogin, findsOneWidget);
+      expect(onWelcome, findsOneWidget);
+    });
 
-      await tester.tap(link('Sign up'));
-      await tester.pumpAndSettle();
+    testWidgets('"Log in" opens Login', (tester) async {
+      await openRegister(tester, {});
       await tester.ensureVisible(link('Log in'));
       await tester.tap(link('Log in'));
       await tester.pumpAndSettle();

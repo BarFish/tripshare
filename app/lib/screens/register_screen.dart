@@ -81,7 +81,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return AuthFormLayout(
       title: 'Create an account',
       subtitle: 'Sign up and start sharing your trips.',
-      onBack: _busy ? null : () => context.go('/login'),
+      onBack: _busy ? null : () => context.go('/welcome'),
       children: [
         Form(
           key: _form,
@@ -132,7 +132,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         AuthSwitchLink(
           question: 'Already have an account?',
           action: 'Log in',
-          onPressed: _busy ? null : () => context.go('/login'),
+          onPressed: _busy ? null : () => context.go('/welcome/login'),
         ),
       ],
     );

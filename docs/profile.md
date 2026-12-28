@@ -20,7 +20,7 @@ Login and Register keep exactly the same fields; only the look changes.
 | 0 | Branch, inspiration images, this doc | Done |
 | 1 | Design base: font, icons, theme, logo, splash | Done |
 | 2 | Login + Register restyle | Done |
-| 3 | Welcome page + routes | |
+| 3 | Welcome page + routes | Done (placeholder tiles until the photos come) |
 | 4 | Floating nav bar + avatar | |
 | 5 | Server: GET_MY_PROFILE counts + UPDATE_PROFILE | |
 | 6 | Server: CHANGE_PASSWORD + DELETE_ACCOUNT | |
@@ -62,4 +62,13 @@ Login and Register keep exactly the same fields; only the look changes.
 - **`PasswordField`:** a lock icon, dots as the hint, and a Phosphor eye to show/hide.
   - **Security:** no keyboard suggestions in password fields, so the keyboard doesn't learn passwords.
 - **The same fields, rules and error handling as before.** Only the look changed.
-- Register's back button goes to Login for now; step 3 points both back buttons to Welcome.
+
+## 3. Welcome page + routes
+- **Welcome** (welcome1, right): 6 tiles in 3 columns that start at different heights, "Share every trip with your friends", **Get started** → Register, **Log in** → Login.
+  - Each tile's position is a fraction of the grid's height, so it fits any screen.
+  - Below 560 px high (a phone turned sideways) the photos are hidden and the page scrolls.
+  - **The tiles are blue placeholders with travel icons** until your 6 photos are in `docs/design_inspiration/welcome_photos/`.
+- **Routes:** `/welcome`, with `/welcome/login` and `/welcome/register` under it.
+  - Opening Login puts it *on top of* Welcome, so the round back button and Android's back gesture both return to Welcome.
+  - `redirectFor`: logged out → only these 3 pages; logged in → never back to them.
+  - **Security:** the redirect is still the only gate; a logged-out user can't reach a tab by typing its address.

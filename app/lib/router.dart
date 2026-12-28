@@ -10,11 +10,14 @@ import 'screens/login_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/welcome_screen.dart';
 
 /// Which page the app may show, decided only by the login state.
 /// Returns where to go instead, or null to stay on [location].
 String? redirectFor(AsyncValue<User?> auth, String location) {
-  const authPages = {'/login', '/register'};
+  // Welcome and the two pages opened from it (Login and Register are
+  // under /welcome, so the back button of each returns to Welcome).
+  const loggedOutPages = {'/welcome', '/welcome/login', '/welcome/register'};
 
   // Checking the saved token, or no connection at start: the splash.
   if (auth.isLoading || auth.hasError) {
@@ -23,11 +26,13 @@ String? redirectFor(AsyncValue<User?> auth, String location) {
 
   final loggedIn = auth.value != null;
   if (!loggedIn) {
-    // Logged out: only Login and Register are allowed (no tabs).
-    return authPages.contains(location) ? null : '/login';
+    // Logged out: only Welcome, Login and Register are allowed (no tabs).
+    return loggedOutPages.contains(location) ? null : '/welcome';
   }
-  // Logged in: never back to splash, Login or Register.
-  if (location == '/splash' || authPages.contains(location)) return '/home';
+  // Logged in: never back to splash, Welcome, Login or Register.
+  if (location == '/splash' || loggedOutPages.contains(location)) {
+    return '/home';
+  }
   return null;
 }
 
@@ -49,8 +54,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         redirectFor(ref.read(authControllerProvider), state.matchedLocation),
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
-      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(
+        path: '/welcome',
+        builder: (_, _) => const WelcomeScreen(),
+        // Sub-routes: opening /welcome/login puts Login on top of Welcome,
+        // so Android's back gesture also returns to Welcome.
+        routes: [
+          GoRoute(path: 'login', builder: (_, _) => const LoginScreen()),
+          GoRoute(path: 'register', builder: (_, _) => const RegisterScreen()),
+        ],
+      ),
       // The 5 tabs. indexedStack keeps every opened tab alive, so switching
       // tabs doesn't lose what was on the screen.
       StatefulShellRoute.indexedStack(
