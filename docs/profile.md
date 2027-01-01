@@ -22,7 +22,7 @@ Login and Register keep exactly the same fields; only the look changes.
 | 2 | Login + Register restyle | Done |
 | 3 | Welcome page + routes | Done |
 | 4 | Floating nav bar + avatar | Done |
-| 5 | Server: GET_MY_PROFILE counts + UPDATE_PROFILE | |
+| 5 | Server: GET_MY_PROFILE counts + UPDATE_PROFILE | Done |
 | 6 | Server: CHANGE_PASSWORD + DELETE_ACCOUNT | |
 | 7 | App: Profile model + ProfileController | |
 | 8 | App: world map data (Natural Earth, Equal Earth) | |
@@ -85,3 +85,12 @@ Login and Register keep exactly the same fields; only the look changes.
   - `characters` takes the first *visible* letter, so an emoji or an accented letter isn't cut in half.
 - **In development page:** a pale blue circle with a hammer, "In development", and a gray line.
 - Same routes and tab logic as before: each tab keeps its page; tapping the open tab again returns to its first page.
+
+## 5. Server: GET_MY_PROFILE counts + UPDATE_PROFILE
+- **GET_MY_PROFILE** now also returns `counts` (trips, followers, following) and `visited_countries` (ISO codes for the map).
+  - `UserService.get_counts` and `get_visited_countries` return 0 and `[]`; each line notes which feature fills it in.
+- **UPDATE_PROFILE** changes only the fields sent (`display_name`, `bio`, `account_type`). The rules are in `decisions.md`, "Profile protocol".
+  - The handler copies only those 3 names from the payload, so a request can't change `username`, `email` or anything else.
+  - **Security:** all values are checked before any is changed, and the dispatcher commits only if the handler succeeds, so a bad request changes nothing.
+  - **Security:** no control characters in a display name (no hidden characters or line breaks in a name other users will see).
+- Tests: the `server` and `client` fixtures moved to `conftest.py`, so every test file can use them. 28 new tests in `test_profile.py`.

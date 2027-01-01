@@ -8,6 +8,10 @@ import pytest
 from config import load_settings
 from data.db import create_engine, create_session_factory
 from data.models import Base
+from network.dispatcher import RequestDispatcher
+from network.routes import build_routes
+from network.tcp_server import TcpServer, create_ssl_context
+from tests.tls_client import call, connect
 
 
 @pytest.fixture
@@ -35,3 +39,27 @@ async def db_session(engine):
     factory = create_session_factory(engine)
     async with factory() as session:
         yield session
+
+
+@pytest.fixture
+async def server(engine):
+    """The real TLS server with the real routes, on a free port."""
+    settings = load_settings()
+    tcp_server = TcpServer(
+        "127.0.0.1",
+        0,
+        create_ssl_context(settings.tls_cert, settings.tls_key),
+        RequestDispatcher(build_routes(), create_session_factory(engine)),
+    )
+    await tcp_server.start()
+    yield tcp_server
+    await tcp_server.stop()
+
+
+@pytest.fixture
+async def client(server):
+    """An open connection; call it with a request body to get the response."""
+    async with connect(server) as (reader, writer):
+        async def send(body: bytes) -> dict:
+            return await call(reader, writer, body)
+        yield send

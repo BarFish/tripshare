@@ -20,6 +20,18 @@ If this file and the Design v3 PDF conflict, this file wins.
   The verification code (below) proves the address is real.
 - City data: GeoNames, cities with 15,000+ people.
 
+## Profile protocol (feature 2)
+- **GET_MY_PROFILE** returns `{profile, counts, visited_countries}`:
+  - `profile`: as before (user fields + `bio` + `profile_photo_id`).
+  - `counts`: `{trips, followers, following}`, all 0 until Trips and Follows exist.
+  - `visited_countries`: ISO codes (e.g. `"FR"`) of the countries of the user's published trips, for the map. Empty until Trips.
+- **UPDATE_PROFILE** `{display_name?, bio?, account_type?}` returns `{profile}`.
+  - Only the fields sent change; at least one is needed (else 102). Other fields (username, email) are ignored.
+  - `display_name`: 1-50 characters after trimming, on one line (no control characters).
+  - `bio`: up to 300 characters after trimming, line breaks allowed. `null`, `""` or only spaces clear it.
+  - `account_type`: `"public"` or `"private"`.
+  - A broken rule is 106, a wrong JSON type is 102. Every field is checked first, so a bad request changes nothing.
+
 ## Photos
 - Optional. One per city in a trip and one per activity, plus trip cover and profile photo.
 - City photo: `photo_id` column on TripDestinations, `target_type` = `destination`, linked with UPDATE_DESTINATION.

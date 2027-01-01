@@ -2,43 +2,17 @@
 
 import pytest
 
-from config import load_settings
 from data.db import create_session_factory
 from data.models import User
 from data.session_repository import SessionRepository
 from data.user_repository import UserRepository
-from network.dispatcher import RequestDispatcher
-from network.routes import build_routes, password_hasher
-from network.tcp_server import TcpServer, create_ssl_context
+from network.routes import password_hasher
 from protocol.errors import ApiError, ErrorCode
 from security.session_manager import SessionManager
 from services.auth_service import AuthService
-from tests.tls_client import call, connect, message
+from tests.tls_client import message
 
-settings = load_settings()
 DANA = {"username": "dana", "email": "dana@example.com", "password": "secret123"}
-
-
-@pytest.fixture
-async def server(engine):
-    tcp_server = TcpServer(
-        "127.0.0.1",
-        0,
-        create_ssl_context(settings.tls_cert, settings.tls_key),
-        RequestDispatcher(build_routes(), create_session_factory(engine)),
-    )
-    await tcp_server.start()
-    yield tcp_server
-    await tcp_server.stop()
-
-
-@pytest.fixture
-async def client(server):
-    """An open connection; call it with a request body to get the response."""
-    async with connect(server) as (reader, writer):
-        async def send(body: bytes) -> dict:
-            return await call(reader, writer, body)
-        yield send
 
 
 async def test_register_login_profile_logout(client):

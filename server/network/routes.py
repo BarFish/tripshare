@@ -12,7 +12,7 @@ from network.dispatcher import Handler, RequestContext
 from security.password_hasher import PasswordHasher
 from security.session_manager import SessionManager
 from services.auth_service import AuthService
-from services.user_service import UserService
+from services.user_service import PROFILE_FIELDS, UserService
 from services.validation import require_str
 
 # One hasher for the whole server: it holds only the Argon2 settings.
@@ -28,6 +28,11 @@ def auth_service(ctx: RequestContext) -> AuthService:
     )
 
 
+def user_service(ctx: RequestContext) -> UserService:
+    """A UserService on this request's database session."""
+    return UserService(UserRepository(ctx.db))
+
+
 def user_json(user: User) -> dict[str, Any]:
     """The `user` object of LOGIN (design 4.5). No email or password hash."""
     return {
@@ -39,7 +44,7 @@ def user_json(user: User) -> dict[str, Any]:
 
 
 def profile_json(user: User) -> dict[str, Any]:
-    """The `profile` object of GET_MY_PROFILE. Counts come with Follows."""
+    """The `profile` object of GET_MY_PROFILE and UPDATE_PROFILE."""
     return {
         **user_json(user),
         "bio": user.bio,
@@ -72,9 +77,21 @@ async def logout(ctx: RequestContext) -> dict[str, Any]:
 
 
 async def get_my_profile(ctx: RequestContext) -> dict[str, Any]:
-    user = await UserService(UserRepository(ctx.db)).get_profile(
-        ctx.user_id, ctx.user_id
-    )
+    service = user_service(ctx)
+    user = await service.get_profile(ctx.user_id, ctx.user_id)
+    return {
+        "profile": profile_json(user),
+        "counts": await service.get_counts(user.user_id),
+        "visited_countries": await service.get_visited_countries(user.user_id),
+    }
+
+
+async def update_profile(ctx: RequestContext) -> dict[str, Any]:
+    payload = ctx.request.payload
+    # Only the fields that were sent: a missing field stays as it is, while
+    # "bio": null is sent on purpose and clears the bio.
+    changes = {field: payload[field] for field in PROFILE_FIELDS if field in payload}
+    user = await user_service(ctx).update_profile(ctx.user_id, changes)
     return {"profile": profile_json(user)}
 
 
@@ -84,4 +101,5 @@ def build_routes() -> dict[str, Handler]:
         "LOGIN": login,
         "LOGOUT": logout,
         "GET_MY_PROFILE": get_my_profile,
+        "UPDATE_PROFILE": update_profile,
     }
