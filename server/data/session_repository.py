@@ -40,3 +40,18 @@ class SessionRepository:
             .where(UserSession.session_id == session_id)
             .values(revoked=True)
         )
+
+    async def revoke_others(self, user_id: uuid.UUID, keep_hash: str) -> None:
+        """Revoke every session of the user except the one with keep_hash.
+
+        One UPDATE for all of them, used after a password change.
+        """
+        await self._session.execute(
+            update(UserSession)
+            .where(
+                UserSession.user_id == user_id,
+                UserSession.token_hash != keep_hash,
+                UserSession.revoked.is_(False),
+            )
+            .values(revoked=True)
+        )

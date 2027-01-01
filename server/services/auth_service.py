@@ -1,6 +1,8 @@
-"""Sign up, login and logout (design 3.4 AuthService)."""
+"""Sign up, login, logout, password change and account delete
+(design 3.4 AuthService)."""
 
 import asyncio
+import uuid
 from dataclasses import dataclass
 
 from sqlalchemy.exc import IntegrityError
@@ -96,6 +98,42 @@ class AuthService:
     async def logout(self, token: str) -> None:
         """Revoke the session of this token."""
         await self.session_manager.revoke_session(token)
+
+    async def change_password(
+        self,
+        user_id: uuid.UUID,
+        current_token: str,
+        old_password: str,
+        new_password: str,
+    ) -> None:
+        """Replace the password and revoke the user's other sessions.
+
+        Raises 106 if the new password breaks the rules, 201 if the old one
+        is wrong. The session that asked (current_token) stays logged in.
+        """
+        validate_password(new_password)
+        user = await self._check_password(user_id, old_password)
+        user.password_hash = await asyncio.to_thread(self.hasher.hash, new_password)
+        await self.session_manager.revoke_other_sessions(user_id, current_token)
+
+    async def delete_account(self, user_id: uuid.UUID, password: str) -> None:
+        """Delete the user (their sessions go with it). Raises 201 if the
+        password is wrong."""
+        user = await self._check_password(user_id, password)
+        await self.user_repo.delete(user)
+
+    async def _check_password(self, user_id: uuid.UUID, password: str) -> User:
+        """The user, if password is theirs; otherwise 201.
+
+        A valid token alone isn't enough for these actions: someone holding
+        a stolen token (or the phone, unlocked) must also know the password.
+        """
+        user = await self.user_repo.get_by_id(user_id)
+        if user is None:
+            raise ApiError(ErrorCode.USER_NOT_FOUND, "User not found")
+        if not await asyncio.to_thread(self.hasher.verify, user.password_hash, password):
+            raise ApiError(ErrorCode.INVALID_CREDENTIALS, "Wrong password")
+        return user
 
     def _get_dummy_hash(self) -> str:
         if AuthService._dummy_hash is None:

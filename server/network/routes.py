@@ -95,6 +95,24 @@ async def update_profile(ctx: RequestContext) -> dict[str, Any]:
     return {"profile": profile_json(user)}
 
 
+async def change_password(ctx: RequestContext) -> dict[str, Any]:
+    payload = ctx.request.payload
+    await auth_service(ctx).change_password(
+        ctx.user_id,
+        ctx.request.session_token,
+        require_str(payload, "old_password"),
+        require_str(payload, "new_password"),
+    )
+    return {}
+
+
+async def delete_account(ctx: RequestContext) -> dict[str, Any]:
+    await auth_service(ctx).delete_account(
+        ctx.user_id, require_str(ctx.request.payload, "password")
+    )
+    return {}
+
+
 def build_routes() -> dict[str, Handler]:
     return {
         "REGISTER": register,
@@ -102,4 +120,6 @@ def build_routes() -> dict[str, Handler]:
         "LOGOUT": logout,
         "GET_MY_PROFILE": get_my_profile,
         "UPDATE_PROFILE": update_profile,
+        "CHANGE_PASSWORD": change_password,
+        "DELETE_ACCOUNT": delete_account,
     }

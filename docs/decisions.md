@@ -31,6 +31,11 @@ If this file and the Design v3 PDF conflict, this file wins.
   - `bio`: up to 300 characters after trimming, line breaks allowed. `null`, `""` or only spaces clear it.
   - `account_type`: `"public"` or `"private"`.
   - A broken rule is 106, a wrong JSON type is 102. Every field is checked first, so a bad request changes nothing.
+- **CHANGE_PASSWORD** (not in Design v3) `{old_password, new_password}` returns `{}`.
+  - The new password follows the sign up rules (else 106). A wrong old password is 201.
+  - All the user's *other* sessions are revoked; the session that asked stays logged in.
+- **DELETE_ACCOUNT** (design 4.4) `{password}` returns `{}`. A wrong password is 201.
+  - The user row is deleted, and `ON DELETE CASCADE` deletes their sessions. The email and username are free again.
 
 ## Photos
 - Optional. One per city in a trip and one per activity, plus trip cover and profile photo.

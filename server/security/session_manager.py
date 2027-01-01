@@ -66,3 +66,9 @@ class SessionManager:
         session = await self.session_repo.get_by_hash(hash_token(token))
         if session is not None:
             await self.session_repo.revoke(session.session_id)
+
+    async def revoke_other_sessions(self, user_id: uuid.UUID, keep_token: str) -> None:
+        """Log the user out everywhere except on keep_token (the device
+        that asked). After a password change, a thief who had a token
+        loses it, while the user stays logged in."""
+        await self.session_repo.revoke_others(user_id, hash_token(keep_token))

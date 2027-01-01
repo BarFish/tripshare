@@ -50,3 +50,9 @@ class UserRepository:
         self._session.add(user)
         await self._session.flush()
         return user
+
+    async def delete(self, user: User) -> None:
+        """Delete the user's row. PostgreSQL deletes their sessions too
+        (ON DELETE CASCADE on sessions.user_id)."""
+        await self._session.delete(user)
+        await self._session.flush()

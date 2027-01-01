@@ -23,7 +23,7 @@ Login and Register keep exactly the same fields; only the look changes.
 | 3 | Welcome page + routes | Done |
 | 4 | Floating nav bar + avatar | Done |
 | 5 | Server: GET_MY_PROFILE counts + UPDATE_PROFILE | Done |
-| 6 | Server: CHANGE_PASSWORD + DELETE_ACCOUNT | |
+| 6 | Server: CHANGE_PASSWORD + DELETE_ACCOUNT | Done |
 | 7 | App: Profile model + ProfileController | |
 | 8 | App: world map data (Natural Earth, Equal Earth) | |
 | 9 | App: map drawing (glow, zoom, names) | |
@@ -94,3 +94,11 @@ Login and Register keep exactly the same fields; only the look changes.
   - **Security:** all values are checked before any is changed, and the dispatcher commits only if the handler succeeds, so a bad request changes nothing.
   - **Security:** no control characters in a display name (no hidden characters or line breaks in a name other users will see).
 - Tests: the `server` and `client` fixtures moved to `conftest.py`, so every test file can use them. 28 new tests in `test_profile.py`.
+
+## 6. Server: CHANGE_PASSWORD + DELETE_ACCOUNT
+- Both are in `AuthService` and both ask for the password again (`_check_password`; wrong → 201).
+  - **Security:** a valid token isn't enough: someone with a stolen token, or an unlocked phone, can't change the password or delete the account.
+- **CHANGE_PASSWORD:** the new password follows the sign up rules (106), is hashed with Argon2id, and all *other* sessions are revoked in one UPDATE (`SessionRepository.revoke_others`).
+  - **Security:** after a password change, a thief's token stops working, while the phone that asked stays logged in.
+- **DELETE_ACCOUNT:** deletes the user row; `ON DELETE CASCADE` deletes the sessions, so every token of the account gets 205.
+- Tests: 18 new in `test_account.py` (other sessions revoked, nothing changes on an error, session rows deleted, the email can sign up again).
