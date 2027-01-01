@@ -20,7 +20,7 @@ Login and Register keep exactly the same fields; only the look changes.
 | 0 | Branch, inspiration images, this doc | Done |
 | 1 | Design base: font, icons, theme, logo, splash | Done |
 | 2 | Login + Register restyle | Done |
-| 3 | Welcome page + routes | Done (placeholder tiles until the photos come) |
+| 3 | Welcome page + routes | Done |
 | 4 | Floating nav bar + avatar | Done |
 | 5 | Server: GET_MY_PROFILE counts + UPDATE_PROFILE | |
 | 6 | Server: CHANGE_PASSWORD + DELETE_ACCOUNT | |
@@ -67,7 +67,9 @@ Login and Register keep exactly the same fields; only the look changes.
 - **Welcome** (welcome1, right): 6 tiles in 3 columns that start at different heights, "Share every trip with your friends", **Get started** → Register, **Log in** → Login.
   - Each tile's position is a fraction of the grid's height, so it fits any screen.
   - Below 560 px high (a phone turned sideways) the photos are hidden and the page scrolls.
-  - **The tiles are blue placeholders with travel icons** until your 6 photos are in `docs/design_inspiration/welcome_photos/`.
+  - **The photos:** `app/assets/welcome/welcome_1.jpg` … `welcome_6.jpg`, cropped to fill each tile (`BoxFit.cover`).
+    - Shrunk with Pillow to at most 800×1000 (3.9 MB → 717 KB) and re-encoded as JPEG.
+    - **Security:** re-encoding drops all EXIF metadata, where a phone stores the GPS location. A test checks that no bundled photo has an EXIF block.
 - **Routes:** `/welcome`, with `/welcome/login` and `/welcome/register` under it.
   - Opening Login puts it *on top of* Welcome, so the round back button and Android's back gesture both return to Welcome.
   - `redirectFor`: logged out → only these 3 pages; logged in → never back to them.

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../theme.dart';
 import '../widgets/pale_background.dart';
@@ -81,7 +80,7 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-/// 6 rounded tiles in 3 columns. The columns start at different heights
+/// 6 rounded photos in 3 columns. The columns start at different heights
 /// and the middle one is cut by the top edge, as in welcome1.png.
 ///
 /// Each tile is (column, top, height); top and height are fractions of the
@@ -98,16 +97,8 @@ class WelcomePhotoGrid extends StatelessWidget {
     (2, 0.51, 0.45),
   ];
 
-  // Placeholders until the real photos are added: a blue gradient and a
-  // travel icon on each tile.
-  static const _placeholders = [
-    (PhosphorIconsRegular.mountains, Color(0xFF1E7BFF), Color(0xFF6FB1FF)),
-    (PhosphorIconsRegular.island, Color(0xFF0EA5E9), Color(0xFF7DD3FC)),
-    (PhosphorIconsRegular.airplaneTilt, Color(0xFF3B82F6), Color(0xFF93C5FD)),
-    (PhosphorIconsRegular.camera, Color(0xFF2563EB), Color(0xFF60A5FA)),
-    (PhosphorIconsRegular.compass, Color(0xFF0284C7), Color(0xFF38BDF8)),
-    (PhosphorIconsRegular.tent, Color(0xFF1D4ED8), Color(0xFF6FB1FF)),
-  ];
+  /// Tile 0 shows `welcome_1.jpg`, tile 1 `welcome_2.jpg`, and so on.
+  static String photoPath(int i) => 'assets/welcome/welcome_${i + 1}.jpg';
 
   static const _gap = 12.0;
 
@@ -127,7 +118,7 @@ class WelcomePhotoGrid extends StatelessWidget {
                 top: _layout[i].$2 * height,
                 width: columnWidth,
                 height: _layout[i].$3 * height,
-                child: _PlaceholderTile(_placeholders[i]),
+                child: _PhotoTile(photoPath(i)),
               ),
           ],
         );
@@ -136,24 +127,26 @@ class WelcomePhotoGrid extends StatelessWidget {
   }
 }
 
-class _PlaceholderTile extends StatelessWidget {
-  final (IconData, Color, Color) look;
+/// One rounded photo, cropped to fill its tile (the center is kept).
+class _PhotoTile extends StatelessWidget {
+  final String asset;
 
-  const _PlaceholderTile(this.look);
+  const _PhotoTile(this.asset);
 
   @override
   Widget build(BuildContext context) {
-    final (icon, dark, light) = look;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [light, dark],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: ColoredBox(
+        // Pale blue under the photo while it decodes.
+        color: AppColors.paleTop,
+        child: Image.asset(
+          asset,
+          fit: BoxFit.cover,
+          // Only decoration: screen readers skip it.
+          excludeFromSemantics: true,
         ),
       ),
-      child: Center(child: Icon(icon, color: Colors.white, size: 32)),
     );
   }
 }

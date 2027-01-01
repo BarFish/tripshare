@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -108,6 +109,29 @@ void main() {
       ];
       expect(tops.where((top) => top < gridTop), hasLength(1));
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('each tile shows its own photo', (tester) async {
+      await showWelcome(tester, const Size(412, 915));
+
+      final images = tester.widgetList<Image>(find.byType(Image));
+      expect(images.map((image) => (image.image as AssetImage).assetName), [
+        for (var i = 0; i < 6; i++) WelcomePhotoGrid.photoPath(i),
+      ]);
+    });
+
+    test('the photos are bundled JPEGs with no EXIF (no GPS)', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      for (var i = 0; i < 6; i++) {
+        final bytes = (await rootBundle.load(
+          WelcomePhotoGrid.photoPath(i),
+        )).buffer.asUint8List();
+        // Every JPEG starts with FF D8.
+        expect(bytes.sublist(0, 2), [0xFF, 0xD8]);
+        // EXIF (where GPS lives) is a block that starts with "Exif".
+        final head = String.fromCharCodes(bytes.take(4096));
+        expect(head, isNot(contains('Exif')));
+      }
     });
 
     testWidgets('a short screen: no photos, no overflow', (tester) async {
