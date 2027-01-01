@@ -2,7 +2,7 @@
 
 Branch `feature/design-and-profile`.
 
-**Goal:** a real look for the app, from the images in `docs/design_inspiration/`:
+**Goal:** a real look for the app, from the inspiration images in `docs/design_inspiration/` (only on this computer, not in Git):
 - Blue `#1E7BFF` on a pale blue background, the Outfit font, Phosphor icons, pill buttons and fields.
 - A Welcome page for logged-out users.
 - A floating nav bar.
@@ -37,7 +37,7 @@ Login and Register keep exactly the same fields; only the look changes.
 
 ## 0. Setup
 - New branch from `main`; merged only when you say so.
-- `docs/design_inspiration/`: the 6 reference images, now in Git, so they reach every computer.
+- `docs/design_inspiration/`: the reference images (screenshots of other apps). They are in `.gitignore`, so they stay only on this computer.
 
 ## 1. Design base
 - **Outfit font:** 4 TTF files in `app/assets/fonts/` (400, 500, 600, 700), registered in `pubspec.yaml`.
@@ -67,7 +67,8 @@ Login and Register keep exactly the same fields; only the look changes.
 - **Welcome** (welcome1, right): 6 tiles in 3 columns that start at different heights, "Share every trip with your friends", **Get started** → Register, **Log in** → Login.
   - Each tile's position is a fraction of the grid's height, so it fits any screen.
   - Below 560 px high (a phone turned sideways) the photos are hidden and the page scrolls.
-  - **The photos:** `app/assets/welcome/welcome_1.jpg` … `welcome_6.jpg`, cropped to fill each tile (`BoxFit.cover`).
+  - **The original photos** are in `assets/welcome_photos/` at the top of the repo, numbered by their tile (`1_desert.jpg` … `6_thailand.webp`).
+  - **The app's copies:** `app/assets/welcome/welcome_1.jpg` … `welcome_6.jpg`, cropped to fill each tile (`BoxFit.cover`).
     - Shrunk with Pillow to at most 800×1000 (3.9 MB → 717 KB) and re-encoded as JPEG.
     - **Security:** re-encoding drops all EXIF metadata, where a phone stores the GPS location. A test checks that no bundled photo has an EXIF block.
 - **Routes:** `/welcome`, with `/welcome/login` and `/welcome/register` under it.

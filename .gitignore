@@ -239,6 +239,10 @@ server/storage_data/
 certs/*.csr
 certs/*.srl
 
+# Design inspiration images (screenshots of other apps): kept only on
+# this computer, not in Git.
+docs/design_inspiration/
+
 # Downloaded GeoNames data
 cities15000.txt
 cities15000.zip
