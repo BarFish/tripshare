@@ -67,6 +67,9 @@ flutter:
     - assets/certs/ca.crt
     # The 6 Welcome photos (shrunk, re-encoded without EXIF/GPS).
     - assets/welcome/
+    # The world map (Natural Earth, public domain), made by
+    # scripts/build_world_map.py.
+    - assets/map/world.json
 
   # The Outfit font (SIL Open Font License, see assets/fonts/OFL.txt).
   # One file per weight; Flutter picks the file that matches fontWeight.

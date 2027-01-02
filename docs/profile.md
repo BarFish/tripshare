@@ -25,7 +25,7 @@ Login and Register keep exactly the same fields; only the look changes.
 | 5 | Server: GET_MY_PROFILE counts + UPDATE_PROFILE | Done |
 | 6 | Server: CHANGE_PASSWORD + DELETE_ACCOUNT | Done |
 | 7 | App: Profile model + ProfileController | Done |
-| 8 | App: world map data (Natural Earth, Equal Earth) | |
+| 8 | App: world map data (Natural Earth, Equal Earth) | Done |
 | 9 | App: map drawing (glow, zoom, names) | |
 | 10 | App: My Profile screen (Map, Trips, Drafts) | |
 | 11 | App: full-page map with stats | |
@@ -117,3 +117,15 @@ Login and Register keep exactly the same fields; only the look changes.
   - A build counter drops an answer that arrives after another user logged in, so one user never sees another's profile.
 - `user.dart`: `account_type` is `"public"` / `"private"`, as the server stores it (the old comment said upper case).
 - Tests: 40 new (`profile_test.dart`, `profile_controller_test.dart`, and 3 in `auth_controller_test.dart`).
+
+## 8. App: world map data
+- **`scripts/build_world_map.py`** (Python standard library only, run once by hand) turns Natural Earth's 242 features into `app/assets/map/world.json`: 240 countries, about 41,700 points, 614 KB.
+  - Douglas-Peucker simplification (0.03 degrees, about 3 km) and coordinates rounded to 3 decimals (about 100 m).
+  - A ring too small to stay a ring is dropped, except a country's largest one, so even the Vatican keeps a shape.
+  - **Security:** the downloaded file is only read as data. The script runs no code from it and doesn't download anything itself.
+- **`lib/map/equal_earth.dart`:** the Equal Earth formula, lon/lat -> a point on the map (y down, as on the screen).
+- **`lib/map/world_map_data.dart`:** reads the file once (`worldMapProvider`) and builds one `Path` per country. Even-odd fill makes inner rings holes (Lesotho in South Africa).
+  - **Security:** a bad file is a `FormatException`, never a half-drawn map.
+- Tests:
+  - 32 new app tests: the formula's edges, and that areas keep their true size everywhere. The real file: at most 1 MB, about 240 countries, each code once, the tiny countries present, every name inside its country, Lesotho as a hole.
+  - 16 script tests in `scripts/test_build_world_map.py`.

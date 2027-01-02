@@ -37,6 +37,15 @@ If this file and the Design v3 PDF conflict, this file wins.
 - **DELETE_ACCOUNT** (design 4.4) `{password}` returns `{}`. A wrong password is 201.
   - The user row is deleted, and `ON DELETE CASCADE` deletes their sessions. The email and username are free again.
 
+## World map (feature 2, not in Design v3)
+- A flat map on My Profile: the countries of the user's published trips glow.
+- Data: Natural Earth 1:50m Admin 0 Countries v5.1.2 (public domain), turned into `app/assets/map/world.json` by `scripts/build_world_map.py`. It's bundled in the app, so no map server or library is needed.
+- Projection: Equal Earth, which is equal-area, so every country keeps its real size.
+- Country codes: `ISO_A2_EH` (ISO 3166-1 alpha-2, with France `FR`, Norway `NO`, Kosovo `XK`). The same codes go in `visited_countries`.
+  - 3 places have no code (Somaliland, N. Cyprus, Siachen Glacier): drawn as land, never counted.
+  - Features with the same code are one country (Australia + 2 small Australian territories).
+- "N% of the world" = round(N / 195 x 100), at most 100. 195 = the 193 UN members + Vatican + Palestine.
+
 ## Photos
 - Optional. One per city in a trip and one per activity, plus trip cover and profile photo.
 - City photo: `photo_id` column on TripDestinations, `target_type` = `destination`, linked with UPDATE_DESTINATION.
