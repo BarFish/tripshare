@@ -22,6 +22,7 @@ const bioMaxLength = 300;
 /// The messages, also shown when the server answers 106 for a field.
 const displayNameRule = '1-50 characters, on one line';
 const bioRule = 'Up to 300 characters';
+const passwordRule = '8-128 characters, with a letter and a digit';
 
 String? validateUsername(String? value) {
   if (!_usernamePattern.hasMatch(value ?? '')) {
@@ -50,7 +51,7 @@ String? validatePassword(String? value) {
       length <= 128 &&
       _letter.hasMatch(password) &&
       _digit.hasMatch(password);
-  return valid ? null : '8-128 characters, with a letter and a digit';
+  return valid ? null : passwordRule;
 }
 
 /// Display name: 1-50 characters after trimming, with no control characters.

@@ -70,6 +70,8 @@ flutter:
     # The world map (Natural Earth, public domain), made by
     # scripts/build_world_map.py.
     - assets/map/world.json
+    # The Outfit font's license, shown in About > View licenses.
+    - assets/fonts/OFL.txt
 
   # The Outfit font (SIL Open Font License, see assets/fonts/OFL.txt).
   # One file per weight; Flutter picks the file that matches fontWeight.

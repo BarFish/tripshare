@@ -30,7 +30,7 @@ Login and Register keep exactly the same fields; only the look changes.
 | 10 | App: My Profile screen (Map, Trips, Drafts) + Settings with Log out | Done |
 | 11 | App: full-page map with stats | Done |
 | 12 | App: Edit Profile | Done |
-| 13 | App: the rest of Settings (Saved, private, password, delete, about) | |
+| 13 | App: the rest of Settings (Saved, private, password, delete, about) | Done |
 | 14 | End-to-end on the emulator + README | |
 
 ---
@@ -188,3 +188,27 @@ Login and Register keep exactly the same fields; only the look changes.
   - Before, the name change re-ran the redirect, which rebuilt the page stack and re-opened Edit Profile right after Save closed it. An Edit Profile test found it.
   - **Security:** the gate is the same; the redirect still runs on every login, logout and session end.
 - Tests: 16 new (Edit Profile, the 2 rules, `loginStatus`).
+
+## 13. App: Settings and activity
+- The rows, in groups:
+  - **Your activity:** **Saved** opens a Saved page (In development until Trips).
+  - **Account:** **Private account** and **Change password**.
+  - **About:** **About TripShare** (version 1.0.0).
+  - Then **Log out** and a red **Delete account**.
+- **Private account** switch:
+  - It moves at once, and is disabled while UPDATE_PROFILE is sent.
+  - On an error it goes back, with the reason at the bottom.
+  - On success the profile and the top bar lock follow (`setAccountType` → `userChanged`).
+- **Change password** (`/profile/settings/password`): the current password, the new one, and the new one again.
+  - The repeat field is there because there is no "forgot password" yet: a typo in the new password would lock the user out.
+  - Errors: 201 goes under the current password ("Wrong password"), 106 under the new one.
+  - The page says that this phone stays logged in and every other phone is logged out.
+- **Delete account:** a dialog asks for the password.
+  - `AuthController.deleteAccount` sends DELETE_ACCOUNT, then forgets the token. The router replaces every page, the dialog included, with Welcome.
+  - A wrong password (201) shows under the field, and nothing is deleted.
+- `AuthController.changePassword` / `deleteAccount`: a 204/205/206 logs out here too, like ProfileController.
+- **Security:** both ask for the password again (design §4.4). The password fields never get keyboard suggestions and are never logged.
+- **About:** the version (`AppConfig.version`, checked against `pubspec.yaml` by a test) and the credits.
+  - **View licenses** lists every package's license, and the Outfit font's OFL (`registerLicenses` in `main.dart`). The OFL asks to be shipped with the font.
+- The theme makes dialogs white with an Outfit title, instead of Material's lavender tint.
+- Tests: 25 new (Settings, Change password, `AuthController`).

@@ -16,4 +16,8 @@ class AppConfig {
 
   /// The CA certificate the app trusts (and nothing else).
   static const String caCertAsset = 'assets/certs/ca.crt';
+
+  /// Shown in About. The same as `version:` in pubspec.yaml (a test
+  /// checks that they match).
+  static const String version = '1.0.0';
 }

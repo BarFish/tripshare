@@ -211,6 +211,10 @@ class PasswordField extends StatefulWidget {
   final TextInputAction textInputAction;
   final VoidCallback? onSubmitted;
 
+  /// An error from the server (e.g. "Wrong password"), shown under it.
+  final String? forceErrorText;
+  final ValueChanged<String>? onChanged;
+
   const PasswordField({
     super.key,
     required this.controller,
@@ -218,6 +222,8 @@ class PasswordField extends StatefulWidget {
     required this.validator,
     this.textInputAction = TextInputAction.done,
     this.onSubmitted,
+    this.forceErrorText,
+    this.onChanged,
   });
 
   @override
@@ -235,6 +241,8 @@ class _PasswordFieldState extends State<PasswordField> {
       icon: PhosphorIconsRegular.lockSimple,
       controller: widget.controller,
       validator: widget.validator,
+      forceErrorText: widget.forceErrorText,
+      onChanged: widget.onChanged,
       obscureText: _hidden,
       textInputAction: widget.textInputAction,
       onSubmitted: widget.onSubmitted,

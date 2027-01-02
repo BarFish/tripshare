@@ -88,6 +88,37 @@ class AuthController extends AsyncNotifier<User?> {
     state = const AsyncData(null);
   }
 
+  /// Change password (Settings). The server logs out every *other* phone;
+  /// this one stays logged in. Errors (201 wrong password, 106 a bad new
+  /// password) are thrown to the page.
+  Future<void> changePassword(String oldPassword, String newPassword) =>
+      _sendLoggedIn('CHANGE_PASSWORD', {
+        'old_password': oldPassword,
+        'new_password': newPassword,
+      });
+
+  /// Delete account (design §4.4), then forget the token: the router
+  /// opens Welcome. A wrong password (201) is thrown and nothing changes.
+  Future<void> deleteAccount(String password) async {
+    await _sendLoggedIn('DELETE_ACCOUNT', {'password': password});
+    await _forgetToken();
+    state = const AsyncData(null);
+  }
+
+  /// Sends a request of a logged-in user. If the session has ended
+  /// (204/205/206), logs out here too, then rethrows.
+  Future<void> _sendLoggedIn(
+    String action,
+    Map<String, dynamic> payload,
+  ) async {
+    try {
+      await _api.send(action, payload);
+    } on ApiException catch (e) {
+      if (ErrorCodes.isSessionError(e.code)) await sessionEnded();
+      rethrow;
+    }
+  }
+
   /// At start: no token → logged out; a valid token → its user.
   /// A connection problem is thrown (→ error state, token kept for Retry).
   Future<User?> _restore() async {

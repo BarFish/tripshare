@@ -84,6 +84,18 @@ ThemeData buildAppTheme() {
       backButtonIconBuilder: (_) =>
           const Icon(PhosphorIconsRegular.caretLeft, size: 22),
     ),
+    // Dialogs (Delete account, About): white like the pages, not the
+    // lavender tint Material makes from the seed color.
+    dialogTheme: const DialogThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      titleTextStyle: TextStyle(
+        fontFamily: 'Outfit',
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+        color: AppColors.ink,
+      ),
+    ),
     // Tabs inside a page (Map | Trips | Drafts): dark text when open,
     // gray when not, and a blue line under the whole open tab.
     tabBarTheme: const TabBarThemeData(

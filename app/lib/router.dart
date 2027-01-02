@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'controllers/auth_controller.dart';
 import 'models/user.dart';
+import 'screens/change_password_screen.dart';
 import 'screens/edit_profile_screen.dart';
 import 'screens/home_shell.dart';
 import 'screens/in_development_page.dart';
@@ -111,6 +112,20 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'settings',
                 parentNavigatorKey: rootNavigator,
                 builder: (_, _) => const SettingsScreen(),
+                // Opened from Settings, on the same root navigator.
+                routes: [
+                  GoRoute(
+                    path: 'saved',
+                    parentNavigatorKey: rootNavigator,
+                    // The saved-trips feed comes with Trips.
+                    builder: (_, _) => const InDevelopmentPage(title: 'Saved'),
+                  ),
+                  GoRoute(
+                    path: 'password',
+                    parentNavigatorKey: rootNavigator,
+                    builder: (_, _) => const ChangePasswordScreen(),
+                  ),
+                ],
               ),
               GoRoute(
                 path: 'map',

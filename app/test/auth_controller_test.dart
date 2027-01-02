@@ -227,6 +227,73 @@ void main() {
     });
   });
 
+  group('account', () {
+    Future<void> loggedIn(Map<String, Json Function(Json)> more) =>
+        start({'GET_MY_PROFILE': profileOk, ...more}, savedToken: 'saved');
+
+    test('changePassword: sends both passwords, stays logged in', () async {
+      await loggedIn({'CHANGE_PASSWORD': (_) => {}});
+      await controller().changePassword('OldPass123', 'NewPass456');
+
+      expect(api.calls.last.action, 'CHANGE_PASSWORD');
+      expect(api.calls.last.payload, {
+        'old_password': 'OldPass123',
+        'new_password': 'NewPass456',
+      });
+      expect(tokens.token, 'saved');
+      expect(container.read(authControllerProvider).value?.username, 'dana');
+    });
+
+    test(
+      'changePassword: a wrong password is thrown, still logged in',
+      () async {
+        await loggedIn({
+          'CHANGE_PASSWORD': (_) => apiError(201, 'INVALID_CREDENTIALS'),
+        });
+        await expectLater(
+          controller().changePassword('wrong', 'NewPass456'),
+          throwsA(isA<ApiException>().having((e) => e.code, 'code', 201)),
+        );
+        expect(tokens.token, 'saved');
+        expect(container.read(authControllerProvider).value, isNotNull);
+      },
+    );
+
+    test('deleteAccount: sends the password, then logged out', () async {
+      await loggedIn({'DELETE_ACCOUNT': (_) => {}});
+      await controller().deleteAccount('MyPass123');
+
+      expect(api.calls.last.payload, {'password': 'MyPass123'});
+      expect(tokens.token, isNull);
+      expect(api.sessionToken, isNull);
+      expect(container.read(authControllerProvider).value, isNull);
+    });
+
+    test('deleteAccount: a wrong password changes nothing', () async {
+      await loggedIn({
+        'DELETE_ACCOUNT': (_) => apiError(201, 'INVALID_CREDENTIALS'),
+      });
+      await expectLater(
+        controller().deleteAccount('wrong'),
+        throwsA(isA<ApiException>()),
+      );
+      expect(tokens.token, 'saved');
+      expect(container.read(authControllerProvider).value, isNotNull);
+    });
+
+    test('a session error (205): logged out, and thrown', () async {
+      await loggedIn({
+        'CHANGE_PASSWORD': (_) => apiError(205, 'SESSION_INVALID'),
+      });
+      await expectLater(
+        controller().changePassword('OldPass123', 'NewPass456'),
+        throwsA(isA<ApiException>()),
+      );
+      expect(tokens.token, isNull);
+      expect(container.read(authControllerProvider).value, isNull);
+    });
+  });
+
   group('SecureTokenStore', () {
     test('saves, reads and deletes the token', () async {
       FlutterSecureStorage.setMockInitialValues({}); // no real phone in tests
