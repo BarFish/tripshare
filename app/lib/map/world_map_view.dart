@@ -9,7 +9,7 @@ import 'world_map_painter.dart';
 /// interactive: false (the profile card): the whole map, no gestures,
 ///   no names.
 /// interactive: true (the full-page map): pinch to zoom 1x-8x, drag to
-///   move, and the names from 2.5x.
+///   move (never past the map's edge), and the names from 2.5x.
 class WorldMapView extends ConsumerStatefulWidget {
   final Set<String> visited;
   final bool interactive;
@@ -28,6 +28,26 @@ class _WorldMapViewState extends ConsumerState<WorldMapView> {
   /// InteractiveViewer writes the zoom and pan here; the painter reads it.
   final _zoomPan = TransformationController();
   final _labels = MapLabelCache();
+
+  /// The map's size at the last layout, for [keepMapOnScreen].
+  Size? _size;
+
+  @override
+  void initState() {
+    super.initState();
+    // After every zoom or pan step (fingers or fling), put the map back
+    // if it left empty ocean at an edge.
+    _zoomPan.addListener(_keepMapOnScreen);
+  }
+
+  void _keepMapOnScreen() {
+    final size = _size;
+    if (size == null || size.isEmpty) return;
+    final fixed = keepMapOnScreen(_zoomPan.value, size);
+    // Setting the value calls this listener again, which then finds
+    // nothing to fix (null), so it stops.
+    if (fixed != null) _zoomPan.value = fixed;
+  }
 
   @override
   void dispose() {
@@ -78,17 +98,30 @@ class _WorldMapViewState extends ConsumerState<WorldMapView> {
     // and the painter draws the map itself with the controller's matrix.
     // That keeps the borders, the glow and the names the same size in
     // pixels at every zoom.
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        painted,
-        InteractiveViewer(
-          transformationController: _zoomPan,
-          minScale: minZoom,
-          maxScale: maxZoom,
-          child: const SizedBox.expand(),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = constraints.biggest;
+        if (size != _size) {
+          _size = size;
+          // A new size (e.g. the phone turned): check the pan once this
+          // frame is done (the value can't change while building).
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _keepMapOnScreen();
+          });
+        }
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            painted,
+            InteractiveViewer(
+              transformationController: _zoomPan,
+              minScale: minZoom,
+              maxScale: maxZoom,
+              child: const SizedBox.expand(),
+            ),
+          ],
+        );
+      },
     );
   }
 }

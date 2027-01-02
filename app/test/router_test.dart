@@ -36,6 +36,7 @@ void main() {
       expect(redirectFor(loggedOut, tab), '/welcome');
     }
     expect(redirectFor(loggedOut, '/profile/settings'), '/welcome');
+    expect(redirectFor(loggedOut, '/profile/map'), '/welcome');
   });
 
   test('logged in: the tabs, never back to the logged-out pages', () {
@@ -43,6 +44,7 @@ void main() {
       expect(redirectFor(loggedIn, tab), isNull);
     }
     expect(redirectFor(loggedIn, '/profile/settings'), isNull);
+    expect(redirectFor(loggedIn, '/profile/map'), isNull);
     for (final page in [
       '/splash',
       '/welcome',

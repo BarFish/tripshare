@@ -314,6 +314,7 @@ class _MapTab extends StatelessWidget {
 }
 
 /// A dark rounded card with the whole world (no gestures, no names).
+/// A tap opens the full-page map.
 class _MapCard extends StatelessWidget {
   final Set<String> visited;
 
@@ -337,17 +338,42 @@ class _MapCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: _radius,
-        child: ColoredBox(
-          color: MapColors.ocean,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            // The box has the map's own shape (about 2 : 1), so the whole
-            // world fills it.
-            child: AspectRatio(
-              aspectRatio: EqualEarth.bounds.size.aspectRatio,
-              child: WorldMapView(visited: visited),
+        child: Stack(
+          children: [
+            ColoredBox(
+              color: MapColors.ocean,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                // The box has the map's own shape (about 2 : 1), so the
+                // whole world fills it.
+                child: AspectRatio(
+                  aspectRatio: EqualEarth.bounds.size.aspectRatio,
+                  child: WorldMapView(visited: visited),
+                ),
+              ),
             ),
-          ),
+            // A hint in the corner: the card opens the full map.
+            const Positioned(
+              top: 10,
+              right: 10,
+              child: Icon(
+                PhosphorIconsRegular.arrowsOut,
+                size: 18,
+                color: MapColors.label,
+              ),
+            ),
+            // The tap area is on top of the map, so its ripple shows.
+            Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: Semantics(
+                  button: true,
+                  label: 'Open the full map',
+                  child: InkWell(onTap: () => context.push('/profile/map')),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

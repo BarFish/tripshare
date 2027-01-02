@@ -75,6 +75,55 @@ void main() {
     });
   });
 
+  group('keepMapOnScreen: no empty ocean beside the map', () {
+    const phone = Size(400, 800); // tall: the map is shorter than the screen
+
+    /// Where the map is on the screen with this zoom and pan.
+    Rect mapOnScreen(Matrix4 view, Size screen) => MatrixUtils.transformRect(
+      view.multiplied(fitMatrix(screen)),
+      EqualEarth.bounds,
+    );
+
+    Matrix4 view(double zoom, double dx, double dy) =>
+        Matrix4.diagonal3Values(zoom, zoom, 1)..setTranslationRaw(dx, dy, 0);
+
+    test('at 1x nothing to fix: the map is already centered', () {
+      expect(keepMapOnScreen(Matrix4.identity(), phone), isNull);
+      expect(keepMapOnScreen(Matrix4.identity(), const Size(800, 300)), isNull);
+    });
+
+    test('2x on a tall phone: still shorter than the screen, so centered', () {
+      // Dragged to the top-left corner of the old box.
+      final fixed = keepMapOnScreen(view(2, 0, 0), phone)!;
+      final map = mapOnScreen(fixed, phone);
+      expect(map.center.dy, closeTo(400, 1e-6));
+      expect(fixed.getMaxScaleOnAxis(), 2); // the zoom never changes
+    });
+
+    test('6x, dragged down too far: the map\'s top edge meets the top', () {
+      final fixed = keepMapOnScreen(view(6, 0, 0), phone)!;
+      final map = mapOnScreen(fixed, phone);
+      expect(map.top, closeTo(0, 1e-6)); // no ocean above the map
+      expect(map.bottom, greaterThan(phone.height));
+      expect(map.left, closeTo(0, 1e-6)); // x was already right
+    });
+
+    test('6x, dragged left too far: the right edge meets the right', () {
+      final fixed = keepMapOnScreen(view(6, -100000, -2500), phone)!;
+      final map = mapOnScreen(fixed, phone);
+      expect(map.right, closeTo(phone.width, 1e-6));
+      expect(map.top, lessThanOrEqualTo(0));
+      expect(map.bottom, greaterThanOrEqualTo(phone.height));
+    });
+
+    test('inside the edges: nothing to fix', () {
+      final fixed = keepMapOnScreen(view(6, 0, 0), phone)!;
+      // A small move that keeps the map covering the screen.
+      final moved = fixed.clone()..translateByDouble(-10 / 6, -10 / 6, 0, 1);
+      expect(keepMapOnScreen(moved, phone), isNull);
+    });
+  });
+
   group('placeLabels', () {
     late MapLabelCache labels;
     setUp(() => labels = MapLabelCache());

@@ -32,6 +32,33 @@ Matrix4 fitMatrix(Size size) {
   return Matrix4.diagonal3Values(scale, scale, 1)..setTranslationRaw(dx, dy, 0);
 }
 
+/// The full-page map's zoom and pan ([view], from InteractiveViewer),
+/// corrected so no empty ocean shows beside the map. On each axis:
+///   the map is longer than the screen → it must cover the whole screen;
+///   it is shorter (e.g. its height on a tall phone) → it is centered.
+/// Returns null if [view] is already right. The zoom never changes.
+Matrix4? keepMapOnScreen(Matrix4 view, Size size) {
+  // Where the map is at zoom 1, inside the [size] box.
+  final map = MatrixUtils.transformRect(fitMatrix(size), EqualEarth.bounds);
+  final scale = view.getMaxScaleOnAxis();
+  final moved = view.getTranslation();
+
+  // On screen, a map point p is at scale * p + t (t: the pan).
+  double fix(double t, double start, double end, double screen) {
+    if ((end - start) * scale <= screen) {
+      return (screen - (start + end) * scale) / 2; // centered
+    }
+    // The map's start edge at or before 0, its end edge at or after screen.
+    return t.clamp(screen - end * scale, -start * scale);
+  }
+
+  final dx = fix(moved.x, map.left, map.right, size.width);
+  final dy = fix(moved.y, map.top, map.bottom, size.height);
+  // A tiny float difference is not a change (and would loop forever).
+  if ((dx - moved.x).abs() < 1e-6 && (dy - moved.y).abs() < 1e-6) return null;
+  return Matrix4.diagonal3Values(scale, scale, 1)..setTranslationRaw(dx, dy, 0);
+}
+
 /// The laid-out country names, made once and kept: laying out text is
 /// slow, and the map is painted again on every zoom step.
 class MapLabelCache {

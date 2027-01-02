@@ -7,6 +7,7 @@ import 'models/user.dart';
 import 'screens/home_shell.dart';
 import 'screens/in_development_page.dart';
 import 'screens/login_screen.dart';
+import 'screens/map_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/settings_screen.dart';
@@ -95,6 +96,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'settings',
                 parentNavigatorKey: rootNavigator,
                 builder: (_, _) => const SettingsScreen(),
+              ),
+              GoRoute(
+                path: 'map',
+                parentNavigatorKey: rootNavigator,
+                builder: (_, _) => const MapScreen(),
               ),
             ],
           ),

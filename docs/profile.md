@@ -28,7 +28,7 @@ Login and Register keep exactly the same fields; only the look changes.
 | 8 | App: world map data (Natural Earth, Equal Earth) | Done |
 | 9 | App: map drawing (glow, zoom, names) | Done |
 | 10 | App: My Profile screen (Map, Trips, Drafts) + Settings with Log out | Done |
-| 11 | App: full-page map with stats | |
+| 11 | App: full-page map with stats | Done |
 | 12 | App: Edit Profile | |
 | 13 | App: the rest of Settings (Saved, private, password, delete, about) | |
 | 14 | End-to-end on the emulator + README | |
@@ -153,7 +153,7 @@ Login and Register keep exactly the same fields; only the look changes.
   - Then the Map | Trips | Drafts tabs.
   - The top bar comes from AuthController, so it shows at once. The rest waits for GET_MY_PROFILE: a spinner, or "Couldn't load your profile" + Retry (design §5.3).
   - One scrolling page (`CustomScrollView`): the header, the tab bar, and only the open tab's part.
-- **Map tab** (open first): a dark rounded card in the map's own shape, with the whole world (no gestures). Under it, `MapStats`: "N Countries" and "N% of the world". Tapping the card comes in step 11.
+- **Map tab** (open first): a dark rounded card in the map's own shape, with the whole world (no gestures). Under it, `MapStats`: "N Countries" and "N% of the world".
 - **Trips tab:** "No trips yet" and **Create a trip**, which opens the Create tab.
 - **Drafts tab:** In development.
 - **Share profile** (and Edit profile until step 12): a short "... is in development" message at the bottom.
@@ -166,3 +166,14 @@ Login and Register keep exactly the same fields; only the look changes.
   - `Stat` and `MapStats`.
   - The Phosphor back arrow in the theme, for every page opened on top.
 - Tests: 22 new (`profile_screen_test.dart`, `settings_screen_test.dart`, the router). The 3 Log out tests moved out of `home_shell_test.dart`.
+
+## 11. App: full-page map
+- Tapping the map card (an "expand" icon in its corner) opens **`MapScreen`** at `/profile/map`, over the whole screen like Settings.
+  - The dark map fills the page above a white sheet with "N Countries" and "N% of the world". A round back button sits on top.
+  - Pinch 1x-8x and drag; the names appear from 2.5x (step 9).
+  - The status bar icons turn light on the dark page.
+- **`keepMapOnScreen`** (in `world_map_painter.dart`) fixes the pan after every zoom or drag step, so no empty ocean shows beside the map:
+  - on an axis where the zoomed map is bigger than the screen, it must cover the whole screen;
+  - where it is smaller (the height, on a tall phone at 1x-2x), it is centered.
+  - It never changes the zoom. A pure function, so it is tested without a screen.
+- Tests: 11 new. A real drag 3000 px past each edge keeps the map covering the box; without the fix the test fails (10.6 px of empty ocean).

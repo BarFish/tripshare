@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tripshare/map/equal_earth.dart';
 import 'package:tripshare/map/world_map_data.dart';
 import 'package:tripshare/map/world_map_painter.dart';
 import 'package:tripshare/map/world_map_view.dart';
@@ -88,6 +89,35 @@ void main() {
   });
 
   group('the full-page map (interactive)', () {
+    testWidgets('dragged far past each edge: the map still covers the box', (
+      tester,
+    ) async {
+      await pumpMap(tester, interactive: true);
+      await pinch(tester, 40, 160); // about 4x
+
+      for (final drag in const [
+        Offset(0, 3000), // down: the map's top edge would leave the top
+        Offset(0, -3000),
+        Offset(3000, 0),
+        Offset(-3000, 0),
+      ]) {
+        await tester.drag(find.byType(InteractiveViewer), drag);
+        await tester.pumpAndSettle();
+
+        // Where the map is, inside the 400x200 box.
+        final map = MatrixUtils.transformRect(
+          painter(
+            tester,
+          ).zoomPan!.value.multiplied(fitMatrix(const Size(400, 200))),
+          EqualEarth.bounds,
+        );
+        expect(map.top, lessThanOrEqualTo(1e-6), reason: '$drag');
+        expect(map.bottom, greaterThanOrEqualTo(200 - 1e-6), reason: '$drag');
+        expect(map.left, lessThanOrEqualTo(1e-6), reason: '$drag');
+        expect(map.right, greaterThanOrEqualTo(400 - 1e-6), reason: '$drag');
+      }
+    });
+
     testWidgets('zooms from 1x to 8x', (tester) async {
       await pumpMap(tester, interactive: true);
       final viewer = tester.widget<InteractiveViewer>(
