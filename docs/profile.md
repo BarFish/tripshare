@@ -26,7 +26,7 @@ Login and Register keep exactly the same fields; only the look changes.
 | 6 | Server: CHANGE_PASSWORD + DELETE_ACCOUNT | Done |
 | 7 | App: Profile model + ProfileController | Done |
 | 8 | App: world map data (Natural Earth, Equal Earth) | Done |
-| 9 | App: map drawing (glow, zoom, names) | |
+| 9 | App: map drawing (glow, zoom, names) | Done |
 | 10 | App: My Profile screen (Map, Trips, Drafts) | |
 | 11 | App: full-page map with stats | |
 | 12 | App: Edit Profile | |
@@ -129,3 +129,19 @@ Login and Register keep exactly the same fields; only the look changes.
 - Tests:
   - 32 new app tests: the formula's edges, and that areas keep their true size everywhere. The real file: at most 1 MB, about 240 countries, each code once, the tiny countries present, every name inside its country, Lesotho as a hole.
   - 16 script tests in `scripts/test_build_world_map.py`.
+
+## 9. App: map drawing (glow, zoom, names)
+- **`lib/map/world_map_painter.dart`** draws, in order: the ocean, all the land as one path, the visited countries (a blurred blue glow, then the blue fill), the borders, and the names.
+  - `fitMatrix` fits the whole map in the box, centered (like `BoxFit.contain`).
+  - The glow, the borders (0.5 px) and the names (11 px, white at 70%) keep the same size in pixels at every zoom.
+  - `placeLabels`: names appear only from 2.5x, only where the name fits inside the country's main shape (mainland France, not French Guiana), only fully on the screen, and never overlapping (the bigger country wins).
+  - `MapLabelCache` lays out each name once, because the map is painted again on every zoom step.
+- **`lib/map/world_map_view.dart`:** the profile card (the whole map, no gestures) or the full-page map (pinch 1x-8x, drag). It loads the map through `worldMapProvider`: only the dark ocean while loading, and "Map not available" if the file is broken.
+  - InteractiveViewer only handles the fingers (its child is empty). The painter draws with the InteractiveViewer's matrix itself, which keeps the sizes above fixed.
+  - A screen reader hears "World map, N countries visited".
+- Tests: 25 new, with a fake 4-country world:
+  - exactly which calls are painted, in order (the `paints` matcher);
+  - which names appear at each zoom;
+  - a real two-finger pinch, and that it stops at exactly 8x;
+  - the loading and error states;
+  - the real `world.json` drawn with France lit.

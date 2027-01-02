@@ -1,9 +1,10 @@
-// Shared test helpers: a fake server, an in-memory token store, and
-// pumpApp to run the whole app with them.
+// Shared test helpers: a fake server, an in-memory token store,
+// pumpApp to run the whole app with them, and a small fake world map.
 // (No _test in the name, so it is not run as a test file itself.)
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripshare/main.dart';
+import 'package:tripshare/map/world_map_data.dart';
 import 'package:tripshare/network/api_client.dart';
 import 'package:tripshare/providers.dart';
 import 'package:tripshare/storage/secure_token_store.dart';
@@ -84,4 +85,33 @@ Future<FakeApiClient> pumpApp(
   );
   await tester.pumpAndSettle();
   return api;
+}
+
+/// A square ring from (lon1, lat1) to (lon2, lat2), as world.json has it.
+List<num> squareRing(num lon1, num lat1, num lon2, num lat2) => [
+  lon1, lat1, lon2, lat1, lon2, lat2, lon1, lat2, lon1, lat1, //
+];
+
+/// A fake world of 4 countries (all on the equator but Noland):
+///   BB Bigland    lon -60..0     a big square, left of the middle
+///   CC Coastland  lon 10..70     a big square, right of the middle
+///   DD Dotland    lon 100..100.5 too small for its name
+///   (no code) Noland, far west   drawn, never lit
+WorldMapData fakeWorldMap() {
+  Json country(String? code, String name, List<num> ring, List<num> label) => {
+    'code': code,
+    'name': name,
+    'label': label,
+    'polygons': [
+      [ring],
+    ],
+  };
+  return WorldMapData.fromJson({
+    'countries': [
+      country('BB', 'Bigland', squareRing(-60, -30, 0, 30), [-30, 0]),
+      country('CC', 'Coastland', squareRing(10, -30, 70, 30), [40, 0]),
+      country('DD', 'Dotland', squareRing(100, 0, 100.5, 0.5), [100.2, 0.2]),
+      country(null, 'Noland', squareRing(-150, 40, -120, 60), [-135, 50]),
+    ],
+  });
 }

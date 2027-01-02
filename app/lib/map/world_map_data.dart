@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
@@ -21,11 +22,16 @@ class MapCountry {
   /// (e.g. Lesotho inside South Africa).
   final Path path;
 
+  /// The box around its biggest shape (mainland France, not French
+  /// Guiana), in map coordinates: the name is written only if it fits.
+  final Rect mainBounds;
+
   const MapCountry({
     required this.code,
     required this.name,
     required this.label,
     required this.path,
+    required this.mainBounds,
   });
 }
 
@@ -45,6 +51,24 @@ class WorldMapData {
         for (final country in countries)
           if (country.code != null) country.code!: country,
       });
+
+  /// All the land as one path, so the painter draws it in one call.
+  late final Path land = () {
+    final all = Path()..fillType = PathFillType.evenOdd;
+    for (final country in countries) {
+      all.addPath(country.path, Offset.zero);
+    }
+    return all;
+  }();
+
+  /// The biggest countries first: when two names would overlap, the
+  /// bigger country's name is the one written.
+  late final List<MapCountry> largestFirst = List.unmodifiable(
+    [...countries]
+      ..sort((a, b) => _area(b.mainBounds).compareTo(_area(a.mainBounds))),
+  );
+
+  static double _area(Rect r) => r.width * r.height;
 
   /// Reads the bundled file. Use [worldMapProvider], which does it once.
   static Future<WorldMapData> load(AssetBundle bundle) async =>
@@ -82,13 +106,21 @@ class WorldMapData {
     }
 
     final path = Path()..fillType = PathFillType.evenOdd;
+    Rect? mainBounds;
     for (final polygon in polygons) {
-      if (polygon is! List) {
+      if (polygon is! List || polygon.isEmpty) {
         throw FormatException('World map: bad polygon in $name');
       }
-      for (final ring in polygon) {
-        _addRing(path, ring, name);
+      for (final (i, ring) in polygon.indexed) {
+        final box = _addRing(path, ring, name);
+        // Ring 0 of a polygon is its outline; the others are holes.
+        if (i == 0 && (mainBounds == null || _area(box) > _area(mainBounds))) {
+          mainBounds = box;
+        }
       }
+    }
+    if (mainBounds == null) {
+      throw FormatException('World map: $name has no shape');
     }
     return MapCountry(
       code: code as String?,
@@ -98,17 +130,25 @@ class WorldMapData {
         (label[1] as num).toDouble(),
       ),
       path: path,
+      mainBounds: mainBounds,
     );
   }
 
   /// A ring is a flat list [lon, lat, lon, lat, ...], at least 4 points.
-  static void _addRing(Path path, Object? ring, String name) {
+  /// Adds it to [path] and returns the box around it.
+  static Rect _addRing(Path path, Object? ring, String name) {
     if (ring is! List ||
         ring.length < 8 ||
         ring.length.isOdd ||
         ring.any((v) => v is! num)) {
       throw FormatException('World map: bad ring in $name');
     }
+    var (left, top, right, bottom) = (
+      double.infinity,
+      double.infinity,
+      double.negativeInfinity,
+      double.negativeInfinity,
+    );
     for (var i = 0; i < ring.length; i += 2) {
       final point = EqualEarth.project(
         (ring[i] as num).toDouble(),
@@ -119,8 +159,13 @@ class WorldMapData {
       } else {
         path.lineTo(point.dx, point.dy);
       }
+      left = math.min(left, point.dx);
+      top = math.min(top, point.dy);
+      right = math.max(right, point.dx);
+      bottom = math.max(bottom, point.dy);
     }
     path.close();
+    return Rect.fromLTRB(left, top, right, bottom);
   }
 }
 

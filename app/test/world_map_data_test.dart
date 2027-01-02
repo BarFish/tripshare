@@ -70,6 +70,7 @@ void main() {
       'a label of 1 number': doc([
         country(label: [5]),
       ]),
+      'no shapes': doc([country(polygons: [])]),
       'a ring of 3 points': doc([
         country(
           polygons: [
@@ -158,6 +159,13 @@ void main() {
       final lesotho = map.byCode['LS']!.label;
       expect(map.byCode['LS']!.path.contains(lesotho), isTrue);
       expect(map.byCode['ZA']!.path.contains(lesotho), isFalse);
+    });
+
+    test('the main shape of France is mainland France', () {
+      final france = map.byCode['FR']!.mainBounds;
+      expect(france.contains(EqualEarth.project(2.35, 48.86)), isTrue); // Paris
+      // French Guiana is part of France, but not of its main shape.
+      expect(france.contains(EqualEarth.project(-53, 4)), isFalse);
     });
 
     test('Alaska and Hawaii are part of the US', () {
