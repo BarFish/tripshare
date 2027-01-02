@@ -70,7 +70,9 @@ class AuthFormLayout extends StatelessWidget {
 class LabeledField extends StatelessWidget {
   final String label;
   final String hint;
-  final IconData icon;
+
+  /// null: no icon (a field of several lines, like the bio).
+  final IconData? icon;
   final TextEditingController controller;
   final String? Function(String?) validator;
   final String? forceErrorText;
@@ -82,11 +84,19 @@ class LabeledField extends StatelessWidget {
   final bool obscureText;
   final Widget? suffixIcon;
 
+  /// Several lines (the bio): e.g. minLines 3, maxLines 5, and then
+  /// keyboardType multiline, so Enter adds a line.
+  final int minLines;
+  final int maxLines;
+
+  /// Keyboard corrections: off by default (emails, usernames, names).
+  final bool autocorrect;
+
   const LabeledField({
     super.key,
     required this.label,
     required this.hint,
-    required this.icon,
+    this.icon,
     required this.controller,
     required this.validator,
     this.forceErrorText,
@@ -97,6 +107,9 @@ class LabeledField extends StatelessWidget {
     this.autofillHints,
     this.obscureText = false,
     this.suffixIcon,
+    this.minLines = 1,
+    this.maxLines = 1,
+    this.autocorrect = false,
   });
 
   @override
@@ -117,7 +130,9 @@ class LabeledField extends StatelessWidget {
           controller: controller,
           keyboardType: keyboardType,
           obscureText: obscureText,
-          autocorrect: false,
+          minLines: minLines,
+          maxLines: maxLines,
+          autocorrect: autocorrect && !obscureText,
           // No keyboard suggestions for passwords (they could be learned).
           enableSuggestions: !obscureText,
           textInputAction: textInputAction,
@@ -128,7 +143,7 @@ class LabeledField extends StatelessWidget {
           onFieldSubmitted: (_) => onSubmitted?.call(),
           decoration: InputDecoration(
             hintText: hint,
-            prefixIcon: Icon(icon, size: 20),
+            prefixIcon: icon == null ? null : Icon(icon, size: 20),
             suffixIcon: suffixIcon,
           ),
         ),

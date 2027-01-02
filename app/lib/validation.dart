@@ -11,6 +11,17 @@ final _whitespace = RegExp(r'\s');
 final _edgeDots = RegExp(r'^\.+|\.+$');
 final _letter = RegExp(r'\p{L}', unicode: true);
 final _digit = RegExp(r'\p{Nd}', unicode: true);
+// "Cc" = control characters (newline, tab, invisible ones), as the
+// server's unicodedata.category(char) == "Cc".
+final _control = RegExp(r'\p{Cc}', unicode: true);
+
+/// The longest name and bio, as the database columns allow.
+const displayNameMaxLength = 50;
+const bioMaxLength = 300;
+
+/// The messages, also shown when the server answers 106 for a field.
+const displayNameRule = '1-50 characters, on one line';
+const bioRule = 'Up to 300 characters';
 
 String? validateUsername(String? value) {
   if (!_usernamePattern.hasMatch(value ?? '')) {
@@ -41,6 +52,19 @@ String? validatePassword(String? value) {
       _digit.hasMatch(password);
   return valid ? null : '8-128 characters, with a letter and a digit';
 }
+
+/// Display name: 1-50 characters after trimming, with no control characters.
+String? validateDisplayName(String? value) {
+  final name = (value ?? '').trim();
+  final length = name.runes.length;
+  final valid =
+      length >= 1 && length <= displayNameMaxLength && !_control.hasMatch(name);
+  return valid ? null : displayNameRule;
+}
+
+/// Bio: up to 300 characters after trimming. Empty is fine: it clears it.
+String? validateBio(String? value) =>
+    (value ?? '').trim().runes.length <= bioMaxLength ? null : bioRule;
 
 /// For the login form: only "is it filled in" (no rules, nothing to reveal).
 String? Function(String?) notEmpty(String message) =>

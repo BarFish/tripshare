@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'controllers/auth_controller.dart';
 import 'models/user.dart';
+import 'screens/edit_profile_screen.dart';
 import 'screens/home_shell.dart';
 import 'screens/in_development_page.dart';
 import 'screens/login_screen.dart';
@@ -14,6 +15,15 @@ import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 
+/// All the redirect needs from the login state: still waiting (checking
+/// the token, or offline at start), and logged in or not.
+/// A new name or account type (AuthController.userChanged) changes
+/// neither, so it doesn't run the redirect again.
+({bool waiting, bool loggedIn}) loginStatus(AsyncValue<User?> auth) => (
+  waiting: auth.isLoading || auth.hasError,
+  loggedIn: auth.valueOrNull != null,
+);
+
 /// Which page the app may show, decided only by the login state.
 /// Returns where to go instead, or null to stay on [location].
 String? redirectFor(AsyncValue<User?> auth, String location) {
@@ -21,13 +31,13 @@ String? redirectFor(AsyncValue<User?> auth, String location) {
   // under /welcome, so the back button of each returns to Welcome).
   const loggedOutPages = {'/welcome', '/welcome/login', '/welcome/register'};
 
+  final status = loginStatus(auth);
   // Checking the saved token, or no connection at start: the splash.
-  if (auth.isLoading || auth.hasError) {
+  if (status.waiting) {
     return location == '/splash' ? null : '/splash';
   }
 
-  final loggedIn = auth.value != null;
-  if (!loggedIn) {
+  if (!status.loggedIn) {
     // Logged out: only Welcome, Login and Register are allowed (no tabs).
     return loggedOutPages.contains(location) ? null : '/welcome';
   }
@@ -54,10 +64,15 @@ final routerProvider = Provider<GoRouter>((ref) {
   // used only once at a time.
   final rootNavigator = GlobalKey<NavigatorState>();
 
-  // go_router runs redirect again whenever this notifier changes;
-  // it changes on every new login state.
+  // go_router runs redirect again whenever this notifier changes. It
+  // changes only when the login status does: running the redirect also
+  // rebuilds the page stack, which would undo a pop made at that moment
+  // (Save on Edit Profile renames the user, then closes the page).
   final refresh = ValueNotifier<int>(0);
-  ref.listen(authControllerProvider, (_, _) => refresh.value++);
+  ref.listen(
+    authControllerProvider.select(loginStatus),
+    (_, _) => refresh.value++,
+  );
 
   final router = GoRouter(
     navigatorKey: rootNavigator,
@@ -101,6 +116,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'map',
                 parentNavigatorKey: rootNavigator,
                 builder: (_, _) => const MapScreen(),
+              ),
+              GoRoute(
+                path: 'edit',
+                parentNavigatorKey: rootNavigator,
+                builder: (_, _) => const EditProfileScreen(),
               ),
             ],
           ),

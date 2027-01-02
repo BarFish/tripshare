@@ -29,7 +29,7 @@ Login and Register keep exactly the same fields; only the look changes.
 | 9 | App: map drawing (glow, zoom, names) | Done |
 | 10 | App: My Profile screen (Map, Trips, Drafts) + Settings with Log out | Done |
 | 11 | App: full-page map with stats | Done |
-| 12 | App: Edit Profile | |
+| 12 | App: Edit Profile | Done |
 | 13 | App: the rest of Settings (Saved, private, password, delete, about) | |
 | 14 | End-to-end on the emulator + README | |
 
@@ -156,7 +156,7 @@ Login and Register keep exactly the same fields; only the look changes.
 - **Map tab** (open first): a dark rounded card in the map's own shape, with the whole world (no gestures). Under it, `MapStats`: "N Countries" and "N% of the world".
 - **Trips tab:** "No trips yet" and **Create a trip**, which opens the Create tab.
 - **Drafts tab:** In development.
-- **Share profile** (and Edit profile until step 12): a short "... is in development" message at the bottom.
+- **Share profile:** a short "Share profile is in development" message at the bottom.
 - **Settings and activity** (☰): a full-screen page, with no nav bar.
   - It is `/profile/settings` on the router's root navigator, above the tabs.
   - For now it has only **Log out** (a spinner while it's sent, so a 2nd tap does nothing). Step 13 adds the other rows.
@@ -177,3 +177,14 @@ Login and Register keep exactly the same fields; only the look changes.
   - where it is smaller (the height, on a tall phone at 1x-2x), it is centered.
   - It never changes the zoom. A pure function, so it is tested without a screen.
 - Tests: 11 new. A real drag 3000 px past each edge keeps the map covering the box; without the fix the test fails (10.6 px of empty ocean).
+
+## 12. App: Edit Profile
+- **`EditProfileScreen`** at `/profile/edit` (from **Edit profile**), over the whole screen: the avatar, **Name**, **Bio** (3-6 lines, with a "12 / 300" counter), and **Save**.
+  - `validateDisplayName` / `validateBio` in `validation.dart`: the server's rules (1-50 and up to 300 characters after trimming, no control characters in a name), counted in code points like Python's `len()`, so an emoji counts as the server counts it.
+  - Save sends the trimmed name and bio (an empty bio clears it), with a spinner, and can't be sent twice. If nothing changed, nothing is sent.
+  - On success: "Profile saved", back to My Profile, and the nav bar letter changes (`userChanged`).
+  - Errors: the server's 106 goes under its field (the message starts with the field's name); offline or anything else goes above Save, and the page keeps what was typed.
+- **Router fix:** the redirect now runs again only when the *login status* changes (`loginStatus`: waiting / logged in), not on a new name.
+  - Before, the name change re-ran the redirect, which rebuilt the page stack and re-opened Edit Profile right after Save closed it. An Edit Profile test found it.
+  - **Security:** the gate is the same; the redirect still runs on every login, logout and session end.
+- Tests: 16 new (Edit Profile, the 2 rules, `loginStatus`).

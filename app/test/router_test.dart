@@ -16,6 +16,22 @@ void main() {
   const loggedOut = AsyncData<User?>(null);
   const loggedIn = AsyncData<User?>(user);
 
+  test('loginStatus: a new name is not a new login status', () {
+    const renamed = AsyncData<User?>(
+      User(
+        userId: 'id',
+        username: 'dana',
+        displayName: 'Maya',
+        accountType: 'private',
+      ),
+    );
+    expect(loginStatus(renamed), loginStatus(loggedIn));
+    expect(loginStatus(loggedIn), (waiting: false, loggedIn: true));
+    expect(loginStatus(loggedOut), (waiting: false, loggedIn: false));
+    expect(loginStatus(loading).waiting, isTrue);
+    expect(loginStatus(offline).waiting, isTrue);
+  });
+
   test('loading or offline: always the splash', () {
     for (final state in [loading, offline]) {
       expect(redirectFor(state, '/splash'), isNull);
@@ -37,6 +53,7 @@ void main() {
     }
     expect(redirectFor(loggedOut, '/profile/settings'), '/welcome');
     expect(redirectFor(loggedOut, '/profile/map'), '/welcome');
+    expect(redirectFor(loggedOut, '/profile/edit'), '/welcome');
   });
 
   test('logged in: the tabs, never back to the logged-out pages', () {
@@ -45,6 +62,7 @@ void main() {
     }
     expect(redirectFor(loggedIn, '/profile/settings'), isNull);
     expect(redirectFor(loggedIn, '/profile/map'), isNull);
+    expect(redirectFor(loggedIn, '/profile/edit'), isNull);
     for (final page in [
       '/splash',
       '/welcome',

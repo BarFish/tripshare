@@ -106,20 +106,17 @@ void main() {
       );
     });
 
-    testWidgets('Share profile and Edit profile: "in development"', (
-      tester,
-    ) async {
+    testWidgets('Share profile: "in development"', (tester) async {
       await openProfile(tester);
 
       await tester.tap(find.text('Share profile'));
       await tester.pumpAndSettle();
       expect(find.text('Share profile is in development'), findsOneWidget);
 
-      await tester.tap(find.text('Edit profile'));
+      // A second tap replaces the message instead of queueing another.
+      await tester.tap(find.text('Share profile'));
       await tester.pumpAndSettle();
-      expect(find.text('Edit profile is in development'), findsOneWidget);
-      // The new message replaced the old one.
-      expect(find.text('Share profile is in development'), findsNothing);
+      expect(find.text('Share profile is in development'), findsOneWidget);
     });
   });
 

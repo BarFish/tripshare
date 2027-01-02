@@ -268,8 +268,7 @@ class _Header extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   style: _smallButton,
-                  // The Edit Profile page comes in the next steps.
-                  onPressed: () => showInDevelopment(context, 'Edit profile'),
+                  onPressed: () => context.push('/profile/edit'),
                   child: const Text('Edit profile'),
                 ),
               ),
