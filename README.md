@@ -8,7 +8,9 @@ An Android app for documenting, sharing and discovering trips. Flutter client an
 | `server/` | Python server |
 | `app/` | Flutter Android app |
 | `certs/` | TLS certificates. Private keys (`.key`) are never committed |
-| `docs/` | Project documents. `docs/authentication.md`: progress and explanations for the authentication feature |
+| `docs/` | Project documents. `docs/authentication.md` and `docs/profile.md`: progress and explanations for each feature |
+| `scripts/` | `build_world_map.py`: makes the app's world map file (see **Credits**) |
+| `assets/welcome_photos/` | The original Welcome photos (the app has shrunk copies without EXIF) |
 | `.vscode/` | VS Code settings and F5 run configurations |
 
 ## Set up on a new computer
@@ -32,7 +34,7 @@ Git holds the code, the docs and the public certificates. These are **not** in G
 ```powershell
 git clone https://github.com/BarFish/tripshare.git
 cd tripshare
-git switch feature/authentication    # a clone starts on main
+git switch feature/design-and-profile    # a clone starts on main
 ```
 
 ### 3. Certificates
@@ -108,7 +110,7 @@ All tests should pass. Then follow **How to run** below.
 
 - `CLAUDE.md`: how we work and the fixed rules. Claude Code reads it automatically.
 - `docs/decisions.md`: decisions added to the design (wins over the PDF).
-- `docs/authentication.md`: what is built so far, with short explanations.
+- `docs/authentication.md`, `docs/profile.md`: what is built so far, with short explanations.
 - Work on a feature branch (see **Git: branches**). `git pull` before you start, `git push` when you stop, so both computers stay in step.
 
 ## How to run
@@ -152,10 +154,14 @@ Or in VS Code: open Run and Debug, choose `Server`, `App` or `Server + App`, and
 
 ### What you can do in the app
 
+- **Welcome:** the photos, **Get started** (sign up) and **Log in**.
 - **Sign up:** username, email, password (8-128 characters, with a letter and a digit) and confirm password. After sign up you are logged in.
 - **Log in:** email and password.
-- **Tabs:** Home, Chat, Create, Search and Profile. All but Profile say "In development".
-- **Profile:** your name on top and **Log out**.
+- **Tabs:** the floating bar with Home, Chat, Search and Profile, and the **+** (Create). All but Profile say "In development".
+- **My Profile:** @username (a lock if private), your name, the counts, the bio, and the tabs Map | Trips | Drafts.
+  - **Map:** the dark world map; the countries of your published trips glow (none until Trips exist). Tap it for the full-page map: pinch to zoom, names from 2.5x.
+  - **Edit profile:** name and bio.
+  - **☰ Settings and activity:** Saved (in development), Private account, Change password, About, **Log out**, Delete account.
 - The app remembers the login: closing and reopening it keeps you logged in until you log out (the session lasts 30 days).
 
 ### The address the app connects to
@@ -191,6 +197,26 @@ flutter test
 | "Secure connection failed" | `app/assets/certs/ca.crt` is the same file as `certs/ca.crt`. After `make_certs.ps1` creates a new CA, copy it again |
 | "Internal server error" | PostgreSQL is running, `server\.env` has `DB_PASSWORD`, and `alembic upgrade head` was run. The server terminal shows the error |
 | (the server stops at start) | `certs/server.crt` and `certs/server.key` exist (made by `make_certs.ps1`) |
+
+## Credits
+
+| What | Where | License |
+|---|---|---|
+| World map: Natural Earth 1:50m Admin 0 Countries v5.1.2 | `app/assets/map/world.json` | Public domain |
+| Outfit font | `app/assets/fonts/` | SIL Open Font License 1.1 (`app/assets/fonts/OFL.txt`, also in the app: About > View licenses) |
+| Phosphor icons | the `phosphor_flutter` package | MIT |
+
+The Welcome photos in `assets/welcome_photos/` were chosen by the project author.
+
+To rebuild the map file (only if the source or the simplification changes), from the `tripshare` folder:
+
+```powershell
+curl.exe -L -o ne_50m_admin_0_countries.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson
+python scripts/build_world_map.py ne_50m_admin_0_countries.geojson
+python -m pytest scripts    # the script's tests
+```
+
+The downloaded file is not committed; only `world.json` is.
 
 ## Git: daily use
 

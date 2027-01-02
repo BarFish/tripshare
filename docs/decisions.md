@@ -46,6 +46,14 @@ If this file and the Design v3 PDF conflict, this file wins.
   - Features with the same code are one country (Australia + 2 small Australian territories).
 - "N% of the world" = round(N / 195 x 100), at most 100. 195 = the 193 UN members + Vatican + Palestine.
 
+## App screens (feature 2, beyond Design v3)
+- Logged out, the app opens on a **Welcome** page (photos, Get started → Register, Log in → Login). Login and Register open on top of it.
+- The nav bar is a floating pill (Home, Chat, Search, Profile), with a separate **+** for Create.
+- My Profile (S8) has the tabs Map | Trips | Drafts. **Saved** is not on the profile: it is a row in ☰ Settings and activity (S14).
+- These pages open over the whole screen, without the nav bar: Settings and activity, Saved, Change password, Edit Profile (S10), and the full-page map.
+- Change password asks for the new password twice, because there is no "forgot password" yet.
+- Not built yet, shown as "In development": Share profile, Drafts, Saved, Create.
+
 ## Photos
 - Optional. One per city in a trip and one per activity, plus trip cover and profile photo.
 - City photo: `photo_id` column on TripDestinations, `target_type` = `destination`, linked with UPDATE_DESTINATION.

@@ -269,3 +269,6 @@ key.properties
 .DS_Store
 Thumbs.db
 desktop.ini
+# The Natural Earth download for scripts/build_world_map.py (only world.json
+# is committed).
+*.geojson

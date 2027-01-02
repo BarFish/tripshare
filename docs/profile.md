@@ -31,7 +31,7 @@ Login and Register keep exactly the same fields; only the look changes.
 | 11 | App: full-page map with stats | Done |
 | 12 | App: Edit Profile | Done |
 | 13 | App: the rest of Settings (Saved, private, password, delete, about) | Done |
-| 14 | End-to-end on the emulator + README | |
+| 14 | End-to-end on the emulator + README | Done (the emulator check is yours) |
 
 ---
 
@@ -212,3 +212,33 @@ Login and Register keep exactly the same fields; only the look changes.
   - **View licenses** lists every package's license, and the Outfit font's OFL (`registerLicenses` in `main.dart`). The OFL asks to be shipped with the font.
 - The theme makes dialogs white with an Outfit title, instead of Material's lavender tint.
 - Tests: 25 new (Settings, Change password, `AuthController`).
+
+## 14. Wrap-up
+- **README:**
+  - what the app does now;
+  - a **Credits** table: Natural Earth (public domain), Outfit (OFL), Phosphor (MIT);
+  - how to rebuild the map file.
+  - The download (`*.geojson`) is in `.gitignore`.
+- **decisions.md:** "App screens (feature 2)": Welcome, the nav bar, Saved in the menu, the full-screen pages, the repeated new password.
+- A debug APK builds (`flutter build apk --debug`).
+- Totals: 279 app tests, 152 server tests, 16 script tests.
+- **To check on the emulator** (server running with `python main.py`):
+  1. Logged out: Welcome → Get started, back, Log in.
+  2. The floating bar: + opens Create, and the Profile tab shows your first letter.
+  3. Profile:
+     - the Map tab shows "0 Countries" and "0% of the world";
+     - Trips shows "No trips yet", and Create a trip opens Create;
+     - Drafts says In development.
+  4. Full map:
+     - tap the map: the full page opens;
+     - pinch: the names appear;
+     - drag: it stops at the map's edges;
+     - the back button returns.
+  5. Edit profile: change the name and the bio, then Save.
+     - Both are still there after restarting the app.
+     - The nav bar letter changes.
+  6. ☰ Settings:
+     - Saved says In development;
+     - Private account: the lock appears next to @username;
+     - Change password: a wrong current password fails; after a change, the new password works at the next login and the old one doesn't.
+  7. Delete account → Welcome; the same email can sign up again.
