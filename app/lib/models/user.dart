@@ -1,10 +1,14 @@
 /// The logged-in user, as LOGIN's `user` and GET_MY_PROFILE's `profile`
-/// send it (extra fields such as bio are ignored for now).
+/// send it. Extra fields (bio...) are ignored here; Profile reads them.
 class User {
   final String userId;
   final String username;
   final String displayName;
-  final String accountType; // "PUBLIC" or "PRIVATE"
+  final String accountType; // [public] or [private]
+
+  /// The values of account_type, as the server stores them.
+  static const String public = 'public';
+  static const String private = 'private';
 
   const User({
     required this.userId,

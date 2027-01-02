@@ -75,6 +75,19 @@ class AuthController extends AsyncNotifier<User?> {
     state = const AsyncData(null);
   }
 
+  /// The profile changed (name, account type): the nav bar avatar and
+  /// everything else that shows the user gets the new values.
+  void userChanged(User user) {
+    if (state.valueOrNull?.userId == user.userId) state = AsyncData(user);
+  }
+
+  /// Another request got 204/205/206 (e.g. the password was changed on
+  /// another phone): forget the token and go to Welcome (design §5.3).
+  Future<void> sessionEnded() async {
+    await _forgetToken();
+    state = const AsyncData(null);
+  }
+
   /// At start: no token → logged out; a valid token → its user.
   /// A connection problem is thrown (→ error state, token kept for Retry).
   Future<User?> _restore() async {

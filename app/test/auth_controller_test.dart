@@ -178,7 +178,7 @@ void main() {
     test('reads the fields', () {
       final user = User.fromJson(userJson);
       expect(user.userId, userJson['user_id']);
-      expect(user.accountType, 'PUBLIC');
+      expect(user.accountType, 'public');
     });
 
     test('a missing or wrong field is a FormatException', () {
@@ -191,6 +191,39 @@ void main() {
         throwsFormatException,
       );
       expect(() => User.fromJson(null), throwsFormatException);
+    });
+  });
+
+  group('profile changes', () {
+    test('userChanged: the same user gets the new name', () async {
+      await start({'GET_MY_PROFILE': profileOk}, savedToken: 'saved');
+      controller().userChanged(
+        User.fromJson({...userJson, 'display_name': 'Dana Levi'}),
+      );
+      expect(
+        container.read(authControllerProvider).value!.displayName,
+        'Dana Levi',
+      );
+    });
+
+    test('userChanged: another user is ignored', () async {
+      await start({'GET_MY_PROFILE': profileOk}, savedToken: 'saved');
+      controller().userChanged(
+        User.fromJson({...userJson, 'user_id': 'other', 'username': 'noa'}),
+      );
+      expect(container.read(authControllerProvider).value!.username, 'dana');
+    });
+
+    test('sessionEnded: token deleted, logged out, nothing sent', () async {
+      await start({'GET_MY_PROFILE': profileOk}, savedToken: 'saved');
+      final sent = api.calls.length;
+
+      await controller().sessionEnded();
+
+      expect(container.read(authControllerProvider).value, isNull);
+      expect(tokens.token, isNull);
+      expect(api.sessionToken, isNull);
+      expect(api.calls.length, sent); // no LOGOUT: the session is gone
     });
   });
 

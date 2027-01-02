@@ -53,12 +53,14 @@ const userJson = {
   'user_id': '6f1c0d2e-0000-4000-8000-000000000001',
   'username': 'dana',
   'display_name': 'dana',
-  'account_type': 'PUBLIC',
+  'account_type': 'public',
 };
 
 Json loginOk(Json _) => {'session_token': 'new-token', 'user': userJson};
 Json profileOk(Json _) => {
   'profile': {...userJson, 'bio': null, 'profile_photo_id': null},
+  'counts': {'trips': 0, 'followers': 0, 'following': 0},
+  'visited_countries': <String>[],
 };
 
 Never apiError(int code, String name) => throw ApiException(code, name, name);

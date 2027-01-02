@@ -7,7 +7,7 @@ const user = User(
   userId: 'id',
   username: 'dana',
   displayName: 'dana',
-  accountType: 'PUBLIC',
+  accountType: 'public',
 );
 
 void main() {

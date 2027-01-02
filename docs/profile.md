@@ -24,7 +24,7 @@ Login and Register keep exactly the same fields; only the look changes.
 | 4 | Floating nav bar + avatar | Done |
 | 5 | Server: GET_MY_PROFILE counts + UPDATE_PROFILE | Done |
 | 6 | Server: CHANGE_PASSWORD + DELETE_ACCOUNT | Done |
-| 7 | App: Profile model + ProfileController | |
+| 7 | App: Profile model + ProfileController | Done |
 | 8 | App: world map data (Natural Earth, Equal Earth) | |
 | 9 | App: map drawing (glow, zoom, names) | |
 | 10 | App: My Profile screen (Map, Trips, Drafts) | |
@@ -102,3 +102,18 @@ Login and Register keep exactly the same fields; only the look changes.
   - **Security:** after a password change, a thief's token stops working, while the phone that asked stays logged in.
 - **DELETE_ACCOUNT:** deletes the user row; `ON DELETE CASCADE` deletes the sessions, so every token of the account gets 205.
 - Tests: 18 new in `test_account.py` (other sessions revoked, nothing changes on an error, session rows deleted, the email can sign up again).
+
+## 7. App: Profile model + ProfileController
+- **`models/profile.dart`:** the whole GET_MY_PROFILE answer: `user`, `bio`, `profilePhotoId`, `counts` and `visitedCountries`.
+  - `visitedCountries` is a Set, so a country is counted only once.
+  - `worldPercent` = round(N / 195 × 100), at most 100.
+  - **Security:** a missing field or a wrong type is a `FormatException`, so a bad answer never becomes a half-filled profile.
+  - `withProfileJson` is used after UPDATE_PROFILE, which sends only `profile`: the counts and the countries are kept.
+- **`controllers/profile_controller.dart`** (design §3.6) has `loadProfile` (Retry), `updateProfile` (name + bio) and `setAccountType`.
+  - It loads the profile again only when the logged-in *user* changes, not on every name change.
+  - After a change, the new user goes to `AuthController.userChanged`, so the nav avatar shows the new letter.
+  - Errors are thrown to the screen, and the profile stays as it was.
+  - **Security:** a 204/205/206 answer (e.g. the password was changed on another phone) calls `AuthController.sessionEnded`: the token is deleted and the app goes to Welcome (design §5.3).
+  - A build counter drops an answer that arrives after another user logged in, so one user never sees another's profile.
+- `user.dart`: `account_type` is `"public"` / `"private"`, as the server stores it (the old comment said upper case).
+- Tests: 40 new (`profile_test.dart`, `profile_controller_test.dart`, and 3 in `auth_controller_test.dart`).
