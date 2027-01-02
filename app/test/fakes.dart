@@ -1,6 +1,8 @@
 // Shared test helpers: a fake server, an in-memory token store,
 // pumpApp to run the whole app with them, and a small fake world map.
 // (No _test in the name, so it is not run as a test file itself.)
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripshare/main.dart';
@@ -14,11 +16,14 @@ typedef Json = Map<String, dynamic>;
 /// A request the fake received, with the token it carried.
 typedef Call = ({String action, Json payload, String? token});
 
+/// Answers one action: returns the data (or a Future of it, to test a slow
+/// answer), or throws ApiException / ApiConnectionException.
+typedef Handler = FutureOr<Json> Function(Json payload);
+
 /// Answers requests from [handlers] instead of a server.
-/// A handler returns the data, or throws ApiException / ApiConnectionException.
 /// `implements` + noSuchMethod: only what the controller uses is written.
 class FakeApiClient implements ApiClient {
-  final Map<String, Json Function(Json payload)> handlers;
+  final Map<String, Handler> handlers;
   final List<Call> calls = [];
 
   @override
@@ -31,7 +36,7 @@ class FakeApiClient implements ApiClient {
     calls.add((action: action, payload: payload, token: sessionToken));
     final handler = handlers[action];
     if (handler == null) throw StateError('unexpected $action');
-    return handler(payload);
+    return await handler(payload);
   }
 
   @override
@@ -58,19 +63,37 @@ const userJson = {
 };
 
 Json loginOk(Json _) => {'session_token': 'new-token', 'user': userJson};
-Json profileOk(Json _) => {
-  'profile': {...userJson, 'bio': null, 'profile_photo_id': null},
-  'counts': {'trips': 0, 'followers': 0, 'following': 0},
-  'visited_countries': <String>[],
+Json profileOk(Json _) => profileJson();
+
+/// A GET_MY_PROFILE answer for dana; each part can be changed.
+Json profileJson({
+  String displayName = 'dana',
+  String accountType = 'public',
+  String? bio,
+  int trips = 0,
+  int followers = 0,
+  int following = 0,
+  List<String> visited = const [],
+}) => {
+  'profile': {
+    ...userJson,
+    'display_name': displayName,
+    'account_type': accountType,
+    'bio': bio,
+    'profile_photo_id': null,
+  },
+  'counts': {'trips': trips, 'followers': followers, 'following': following},
+  'visited_countries': visited,
 };
 
 Never apiError(int code, String name) => throw ApiException(code, name, name);
 Never offline() => throw const ApiConnectionException("Can't reach the server");
 
-/// The whole app (router + screens + controller) with a fake server.
+/// The whole app (router + screens + controllers) with a fake server and
+/// the small fake world map (so no test loads the real 614 KB file).
 Future<FakeApiClient> pumpApp(
   WidgetTester tester,
-  Map<String, Json Function(Json)> handlers, {
+  Map<String, Handler> handlers, {
   String? savedToken,
 }) async {
   final api = FakeApiClient(handlers);
@@ -79,6 +102,7 @@ Future<FakeApiClient> pumpApp(
       overrides: [
         apiClientProvider.overrideWithValue(api),
         tokenStoreProvider.overrideWithValue(MemoryTokenStore(savedToken)),
+        worldMapProvider.overrideWith((ref) => fakeWorldMap()),
       ],
       child: const TripShareApp(),
     ),

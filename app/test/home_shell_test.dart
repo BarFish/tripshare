@@ -8,10 +8,8 @@ import 'package:tripshare/widgets/floating_nav_bar.dart';
 import 'fakes.dart';
 
 /// Logged in from a saved token: the app opens on the tabs.
-Future<FakeApiClient> pumpLoggedIn(WidgetTester tester) => pumpApp(tester, {
-  'GET_MY_PROFILE': profileOk,
-  'LOGOUT': (_) => {},
-}, savedToken: 'saved');
+Future<FakeApiClient> pumpLoggedIn(WidgetTester tester) =>
+    pumpApp(tester, {'GET_MY_PROFILE': profileOk}, savedToken: 'saved');
 
 Future<void> openTab(WidgetTester tester, String name) async {
   await tester.tap(find.byTooltip(name));
@@ -108,37 +106,6 @@ void main() {
       find.descendant(of: avatar, matching: find.text('D')), // "dana"
       findsOneWidget,
     );
-  });
-
-  testWidgets('Profile shows the account name on top', (tester) async {
-    await pumpLoggedIn(tester);
-    await openTab(tester, 'Profile');
-
-    expect(find.widgetWithText(AppBar, 'dana'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Log out'), findsOneWidget);
-  });
-
-  testWidgets('the Log out button is above the bar, not under it', (
-    tester,
-  ) async {
-    await pumpLoggedIn(tester);
-    await openTab(tester, 'Profile');
-
-    final button = tester.getRect(
-      find.widgetWithText(OutlinedButton, 'Log out'),
-    );
-    expect(button.bottom, lessThanOrEqualTo(tester.getRect(bar).top));
-  });
-
-  testWidgets('Log out: LOGOUT sent, back to Welcome', (tester) async {
-    final api = await pumpLoggedIn(tester);
-    await openTab(tester, 'Profile');
-    await tester.tap(find.text('Log out'));
-    await tester.pumpAndSettle();
-
-    expect(api.calls.last.action, 'LOGOUT');
-    expect(find.widgetWithText(FilledButton, 'Get started'), findsOneWidget);
-    expect(bar, findsNothing);
   });
 
   group('Avatar', () {

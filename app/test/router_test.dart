@@ -31,16 +31,18 @@ void main() {
     expect(redirectFor(loggedOut, '/splash'), '/welcome');
     // The old addresses are gone.
     expect(redirectFor(loggedOut, '/login'), '/welcome');
-    // No tabs without login.
+    // No tabs, and no page opened from a tab, without login.
     for (final tab in ['/home', '/chat', '/create', '/search', '/profile']) {
       expect(redirectFor(loggedOut, tab), '/welcome');
     }
+    expect(redirectFor(loggedOut, '/profile/settings'), '/welcome');
   });
 
   test('logged in: the tabs, never back to the logged-out pages', () {
     for (final tab in ['/home', '/chat', '/create', '/search', '/profile']) {
       expect(redirectFor(loggedIn, tab), isNull);
     }
+    expect(redirectFor(loggedIn, '/profile/settings'), isNull);
     for (final page in [
       '/splash',
       '/welcome',

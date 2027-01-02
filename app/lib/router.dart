@@ -9,6 +9,7 @@ import 'screens/in_development_page.dart';
 import 'screens/login_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 
@@ -36,18 +37,29 @@ String? redirectFor(AsyncValue<User?> auth, String location) {
   return null;
 }
 
-/// One tab: a branch with its own page stack.
-StatefulShellBranch _tab(String path, Widget page) => StatefulShellBranch(
-  routes: [GoRoute(path: path, builder: (_, _) => page)],
+/// One tab: a branch with its own page stack. [routes] are the pages
+/// opened from this tab (e.g. /profile/settings).
+StatefulShellBranch _tab(
+  String path,
+  Widget page, {
+  List<RouteBase> routes = const [],
+}) => StatefulShellBranch(
+  routes: [GoRoute(path: path, builder: (_, _) => page, routes: routes)],
 );
 
 final routerProvider = Provider<GoRouter>((ref) {
+  // The app's top navigator, above the tabs. A page put on it covers the
+  // whole screen, nav bar included. One key per router: a GlobalKey may be
+  // used only once at a time.
+  final rootNavigator = GlobalKey<NavigatorState>();
+
   // go_router runs redirect again whenever this notifier changes;
   // it changes on every new login state.
   final refresh = ValueNotifier<int>(0);
   ref.listen(authControllerProvider, (_, _) => refresh.value++);
 
   final router = GoRouter(
+    navigatorKey: rootNavigator,
     initialLocation: '/splash',
     refreshListenable: refresh,
     redirect: (context, state) =>
@@ -73,7 +85,19 @@ final routerProvider = Provider<GoRouter>((ref) {
           _tab('/chat', const InDevelopmentPage(title: 'Chat')),
           _tab('/create', const InDevelopmentPage(title: 'Create')),
           _tab('/search', const InDevelopmentPage(title: 'Search')),
-          _tab('/profile', const ProfileScreen()),
+          _tab(
+            '/profile',
+            const ProfileScreen(),
+            routes: [
+              // On the root navigator: over the whole screen, no nav bar.
+              // Back returns to the profile.
+              GoRoute(
+                path: 'settings',
+                parentNavigatorKey: rootNavigator,
+                builder: (_, _) => const SettingsScreen(),
+              ),
+            ],
+          ),
         ],
       ),
     ],

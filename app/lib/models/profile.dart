@@ -64,7 +64,7 @@ class Profile {
   Profile withProfileJson(Object? profileJson) =>
       _withProfileObject(profileJson, counts, visitedCountries);
 
-  bool get isPrivate => user.accountType == User.private;
+  bool get isPrivate => user.isPrivate;
 
   int get countryCount => visitedCountries.length;
 

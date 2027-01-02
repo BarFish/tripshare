@@ -27,10 +27,10 @@ Login and Register keep exactly the same fields; only the look changes.
 | 7 | App: Profile model + ProfileController | Done |
 | 8 | App: world map data (Natural Earth, Equal Earth) | Done |
 | 9 | App: map drawing (glow, zoom, names) | Done |
-| 10 | App: My Profile screen (Map, Trips, Drafts) | |
+| 10 | App: My Profile screen (Map, Trips, Drafts) + Settings with Log out | Done |
 | 11 | App: full-page map with stats | |
 | 12 | App: Edit Profile | |
-| 13 | App: Settings and activity (Saved, private, password, delete, about, log out) | |
+| 13 | App: the rest of Settings (Saved, private, password, delete, about) | |
 | 14 | End-to-end on the emulator + README | |
 
 ---
@@ -145,3 +145,24 @@ Login and Register keep exactly the same fields; only the look changes.
   - a real two-finger pinch, and that it stops at exactly 8x;
   - the loading and error states;
   - the real `world.json` drawn with France lit.
+
+## 10. App: My Profile screen
+- **`ProfileScreen`:**
+  - The top bar: "@username" (with a lock if the account is private) and ☰.
+  - The avatar, the name and the 3 counts ("1 Trip", "2 Trips"); the bio; **Edit profile** and **Share profile**.
+  - Then the Map | Trips | Drafts tabs.
+  - The top bar comes from AuthController, so it shows at once. The rest waits for GET_MY_PROFILE: a spinner, or "Couldn't load your profile" + Retry (design §5.3).
+  - One scrolling page (`CustomScrollView`): the header, the tab bar, and only the open tab's part.
+- **Map tab** (open first): a dark rounded card in the map's own shape, with the whole world (no gestures). Under it, `MapStats`: "N Countries" and "N% of the world". Tapping the card comes in step 11.
+- **Trips tab:** "No trips yet" and **Create a trip**, which opens the Create tab.
+- **Drafts tab:** In development.
+- **Share profile** (and Edit profile until step 12): a short "... is in development" message at the bottom.
+- **Settings and activity** (☰): a full-screen page, with no nav bar.
+  - It is `/profile/settings` on the router's root navigator, above the tabs.
+  - For now it has only **Log out** (a spinner while it's sent, so a 2nd tap does nothing). Step 13 adds the other rows.
+  - **Security:** the redirect still guards it; logged out, `/profile/settings` goes to Welcome.
+- Shared widgets:
+  - `EmptyState` (§5.3), which the In development page now uses too.
+  - `Stat` and `MapStats`.
+  - The Phosphor back arrow in the theme, for every page opened on top.
+- Tests: 22 new (`profile_screen_test.dart`, `settings_screen_test.dart`, the router). The 3 Log out tests moved out of `home_shell_test.dart`.

@@ -17,6 +17,9 @@ class User {
     required this.accountType,
   });
 
+  /// A private account: the lock next to the username.
+  bool get isPrivate => accountType == private;
+
   /// Throws [FormatException] if a field is missing or not text,
   /// so a bad answer never becomes a half-filled user.
   factory User.fromJson(Object? json) {

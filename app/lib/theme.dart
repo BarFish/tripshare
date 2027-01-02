@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// The app's colors, picked from the inspiration images (login_1.png).
 abstract final class AppColors {
@@ -75,6 +76,32 @@ ThemeData buildAppTheme() {
         fontSize: 18,
         fontWeight: FontWeight.w600,
         color: AppColors.ink,
+      ),
+    ),
+    // The back arrow that AppBar adds by itself on a page opened on top
+    // (Settings...): the same Phosphor caret as the round back button.
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) =>
+          const Icon(PhosphorIconsRegular.caretLeft, size: 22),
+    ),
+    // Tabs inside a page (Map | Trips | Drafts): dark text when open,
+    // gray when not, and a blue line under the whole open tab.
+    tabBarTheme: const TabBarThemeData(
+      labelColor: AppColors.ink,
+      unselectedLabelColor: AppColors.gray,
+      indicatorColor: AppColors.blue,
+      indicatorSize: TabBarIndicatorSize.tab,
+      dividerColor: AppColors.border,
+      labelPadding: EdgeInsets.symmetric(horizontal: 8),
+      labelStyle: TextStyle(
+        fontFamily: 'Outfit',
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+      ),
+      unselectedLabelStyle: TextStyle(
+        fontFamily: 'Outfit',
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
       ),
     ),
     // Pill fields: white inside, gray border, blue border while typing.

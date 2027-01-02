@@ -79,8 +79,9 @@ There is no fixed plan for all features: when one is done, the next is chosen an
 - Possible later features: email verification (above), forgot password.
 
 ## Scope
-- Tabs that are not built yet show "In development" (now: Home, Chat, Create, Search).
-- Log out is on the Profile page for now; it moves to S14 Settings when Settings is built.
+- Tabs that are not built yet show "In development" (now: Home, Chat, Create, Search, and Drafts on My Profile).
+  A button of a feature that isn't built yet (Share profile) shows a short "... is in development" message.
+- Log out is in S14 Settings and activity, opened by ☰ on My Profile.
 - If behind schedule, simplify only visual polish.
 - Extras (search, then likes, then comments) start only after the core passes its tests, never after 7.3.2027.
 - Feature freeze: 28.2.2027.
